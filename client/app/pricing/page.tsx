@@ -37,7 +37,7 @@ export default function PricingPage() {
       </section>
 
       <section className="px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-md gap-5">
           {plans.map((plan) => (
             <article
               key={plan.name}

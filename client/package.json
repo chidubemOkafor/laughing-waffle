@@ -19,7 +19,7 @@
     "@tiptap/starter-kit": "^3.23.6",
     "lucide-react": "^1.16.0",
     "marked": "^18.0.4",
-    "next": "15.3.9",
+    "next": "15.5.28",
     "posthog-js": "^1.376.0",
     "react": "19.1.8",
     "react-dom": "19.1.8"

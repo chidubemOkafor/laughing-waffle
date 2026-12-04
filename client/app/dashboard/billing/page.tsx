@@ -132,10 +132,8 @@ export default function BillingPage() {
               <span className="rounded-full bg-paper px-3 py-1 text-xs font-semibold text-slate">Coming soon</span>
             </div>
 
-            <div className="mt-5 grid gap-4 md:grid-cols-2">
-            {plans
-              .filter((plan) => plan.name !== "Free")
-              .map((plan) => (
+            <div className="mt-5 grid gap-4">
+            {plans.map((plan) => (
                 <article
                   key={plan.name}
                   className={[

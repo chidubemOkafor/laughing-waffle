@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    typedRoutes: true
-  },
+  typedRoutes: true,
   async rewrites() {
     const apiProxyUrl = process.env.API_PROXY_URL?.replace(/\/$/, "");
 
