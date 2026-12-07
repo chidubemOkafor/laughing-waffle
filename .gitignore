@@ -21,3 +21,5 @@ server/prisma/migrations/
 *.log
 *.md
 !README.md
+
+.playwright-mcp/
