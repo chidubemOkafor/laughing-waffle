@@ -1,0 +1,401 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner:
+      - navigation "Main" [ref=e3]:
+        - link "LaughingWaffle home" [ref=e4] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e6]: laughingwaffle
+        - generic [ref=e7]:
+          - link "How it works" [ref=e8] [cursor=pointer]:
+            - /url: "#how-it-works"
+          - link "Features" [ref=e9] [cursor=pointer]:
+            - /url: "#features"
+          - link "Developers" [ref=e10] [cursor=pointer]:
+            - /url: "#developers"
+          - link "Pricing" [ref=e11] [cursor=pointer]:
+            - /url: /pricing
+        - generic [ref=e12]:
+          - link "Log in" [ref=e13] [cursor=pointer]:
+            - /url: /login
+          - link "Start free" [ref=e14] [cursor=pointer]:
+            - /url: /signup
+            - text: Start free
+            - generic [aria-hidden] [ref=e15]: →
+    - main [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e24]:
+          - generic [ref=e25]:
+            - link "New Pro — 500k API requests for $20/mo" [ref=e26] [cursor=pointer]:
+              - /url: /pricing
+              - generic [ref=e27]: New
+              - text: Pro — 500k API requests for $20/mo
+            - heading "Publish the blog. Keep the API clean." [level=1] [ref=e30]: Publish the blog.Keep the API clean.
+            - paragraph [ref=e31]: Write posts, upload images, generate a key. Your app fetches clean JSON — no SDK, no page-builder payload, nothing else ships with it.
+            - generic [ref=e32]:
+              - link "Start free" [ref=e33] [cursor=pointer]:
+                - /url: /signup
+              - link "GET /posts" [ref=e36] [cursor=pointer]:
+                - /url: "#developers"
+                - generic [ref=e37]: GET
+                - text: /posts
+            - list [ref=e38]:
+              - listitem [ref=e39]: No card required
+              - listitem [ref=e42]: Plain REST + JSON
+              - listitem [ref=e45]: Scoped API keys
+          - generic [aria-hidden]:
+            - generic:
+              - generic:
+                - generic:
+                  - paragraph: post.published
+                  - paragraph: Launch notes — December
+            - generic:
+              - generic:
+                - paragraph: GET /v1/projects/blog/posts
+                - paragraph: 200content:read
+        - paragraph: Hover & click the waffle
+      - region "Works with any stack" [ref=e48]:
+        - paragraph [ref=e49]: Fetch it from anything that speaks HTTP
+        - generic [ref=e51]:
+          - generic [ref=e52]:
+            - text: Next.js
+            - generic [ref=e53]: ✦
+          - generic [ref=e54]:
+            - text: Astro
+            - generic [ref=e55]: ✦
+          - generic [ref=e56]:
+            - text: Remix
+            - generic [ref=e57]: ✦
+          - generic [ref=e58]:
+            - text: SvelteKit
+            - generic [ref=e59]: ✦
+          - generic [ref=e60]:
+            - text: Nuxt
+            - generic [ref=e61]: ✦
+          - generic [ref=e62]:
+            - text: Eleventy
+            - generic [ref=e63]: ✦
+          - generic [ref=e64]:
+            - text: React Native
+            - generic [ref=e65]: ✦
+          - generic [ref=e66]:
+            - text: Flutter
+            - generic [ref=e67]: ✦
+          - generic [ref=e68]:
+            - text: SwiftUI
+            - generic [ref=e69]: ✦
+          - generic [ref=e70]:
+            - text: Laravel
+            - generic [ref=e71]: ✦
+          - generic [ref=e72]:
+            - text: Django
+            - generic [ref=e73]: ✦
+          - generic [ref=e74]:
+            - text: Rails
+            - generic [ref=e75]: ✦
+          - generic [ref=e76]:
+            - text: plain fetch()
+            - generic [ref=e77]: ✦
+          - generic [aria-hidden] [ref=e78]:
+            - text: Next.js
+            - generic [ref=e79]: ✦
+          - generic [aria-hidden] [ref=e80]:
+            - text: Astro
+            - generic [ref=e81]: ✦
+          - generic [aria-hidden] [ref=e82]:
+            - text: Remix
+            - generic [ref=e83]: ✦
+          - generic [aria-hidden] [ref=e84]:
+            - text: SvelteKit
+            - generic [ref=e85]: ✦
+          - generic [aria-hidden] [ref=e86]:
+            - text: Nuxt
+            - generic [ref=e87]: ✦
+          - generic [aria-hidden] [ref=e88]:
+            - text: Eleventy
+            - generic [ref=e89]: ✦
+          - generic [aria-hidden] [ref=e90]:
+            - text: React Native
+            - generic [ref=e91]: ✦
+          - generic [aria-hidden] [ref=e92]:
+            - text: Flutter
+            - generic [ref=e93]: ✦
+          - generic [aria-hidden] [ref=e94]:
+            - text: SwiftUI
+            - generic [ref=e95]: ✦
+          - generic [aria-hidden] [ref=e96]:
+            - text: Laravel
+            - generic [ref=e97]: ✦
+          - generic [aria-hidden] [ref=e98]:
+            - text: Django
+            - generic [ref=e99]: ✦
+          - generic [aria-hidden] [ref=e100]:
+            - text: Rails
+            - generic [ref=e101]: ✦
+          - generic [aria-hidden] [ref=e102]:
+            - text: plain fetch()
+            - generic [ref=e103]: ✦
+      - generic [ref=e105]:
+        - generic [ref=e107]:
+          - paragraph [ref=e108]: How it works
+          - heading "From first draft to fetch() in three steps." [level=2] [ref=e110]
+          - paragraph [ref=e111]: No schema builder to configure, no plugins to install. Write the post, publish it, call the endpoint.
+        - list [ref=e114]:
+          - listitem [ref=e115]:
+            - generic [ref=e116]:
+              - generic [ref=e117]:
+                - generic [ref=e118]: "01"
+                - heading "Write" [level=3] [ref=e119]
+              - paragraph [ref=e120]: A calm rich-text editor with headings, lists, quotes, code blocks and images. Add an excerpt, tags and an author.
+              - generic [ref=e122]:
+                - generic [ref=e123]:
+                  - generic [ref=e124]: H2
+                  - generic [ref=e125]: B
+                  - generic [ref=e126]: I
+                  - generic [ref=e127]: •
+                  - generic [ref=e128]: “
+                  - generic [ref=e129]: </>
+                  - generic [ref=e130]: ↗
+                - paragraph [ref=e131]: Launch notes — December
+                - generic [ref=e137]:
+                  - generic [ref=e138]: "#product"
+                  - generic [ref=e139]: "#updates"
+          - listitem [ref=e140]:
+            - generic [ref=e141]:
+              - generic [ref=e142]:
+                - generic [ref=e143]: "02"
+                - heading "Publish" [level=3] [ref=e144]
+              - paragraph [ref=e145]: Attach a thumbnail — it goes straight to Cloudinary. Save as a draft or flip it live when it is ready.
+              - generic [ref=e147]:
+                - generic [ref=e151]:
+                  - paragraph [ref=e152]: cover.jpg
+                  - paragraph [ref=e155]: Uploaded to Cloudinary
+                - generic [ref=e156]:
+                  - generic [ref=e157]: Draft
+                  - generic [ref=e158]: Published
+          - listitem [ref=e160]:
+            - generic [ref=e161]:
+              - generic [ref=e162]:
+                - generic [ref=e163]: "03"
+                - heading "Fetch" [level=3] [ref=e164]
+              - paragraph [ref=e165]: Generate a key and call one endpoint. Your app gets clean JSON it can render however it likes.
+              - generic [ref=e167]:
+                - paragraph [ref=e168]: GET /v1/projects/blog/posts
+                - paragraph [ref=e169]: ← 200 OK · application/json
+                - generic [ref=e170]:
+                  - paragraph [ref=e171]: "{ \"data\": [{"
+                  - paragraph [ref=e172]: "\"title\": \"Launch notes…\""
+                  - paragraph [ref=e173]: "}] }"
+      - generic [ref=e175]:
+        - generic [ref=e177]:
+          - paragraph [ref=e178]: Features
+          - heading "Everything a blog needs. Nothing it doesn't." [level=2] [ref=e180]
+        - generic [ref=e181]:
+          - article [ref=e183]:
+            - heading "An editor that does not fight you" [level=3] [ref=e184]
+            - paragraph [ref=e185]: Headings, lists, quotes, code and images — plus a tidy sidebar for slug, status, category, tags and author. No block widgets, no page-builder config.
+            - generic [ref=e187]:
+              - generic [ref=e193]:
+                - generic [ref=e194]: Save draft
+                - generic [ref=e195]: Publish
+              - generic [ref=e196]:
+                - generic [ref=e197]:
+                  - generic [ref=e198]:
+                    - generic [ref=e199]: H1
+                    - generic [ref=e200]: H2
+                    - generic [ref=e201]: H3
+                    - generic [ref=e202]: B
+                    - generic [ref=e203]: I
+                    - generic [ref=e204]: U
+                    - generic [ref=e205]: S
+                    - generic [ref=e206]: •
+                    - generic [ref=e207]: "1."
+                    - generic [ref=e208]: “
+                    - generic [ref=e209]: </>
+                    - generic [ref=e210]: img
+                  - paragraph [ref=e211]: Launch notes — December
+                  - paragraph [ref=e212]: Everything we shipped this month, from scoped keys to faster image uploads.
+                  - paragraph [ref=e213]: What shipped
+                  - list [ref=e214]:
+                    - listitem [ref=e215]: Read and write keys, scoped per project
+                    - listitem [ref=e217]: Tag filters on the posts endpoint
+                  - blockquote [ref=e219]: “It took one afternoon to move the whole blog.”
+                - complementary [ref=e222]:
+                  - generic [ref=e223]:
+                    - paragraph [ref=e224]: Status
+                    - paragraph [ref=e225]: Published
+                  - generic [ref=e227]:
+                    - paragraph [ref=e228]: Slug
+                    - paragraph [ref=e229]: launch-notes-december
+                  - generic [ref=e230]:
+                    - paragraph [ref=e231]: Category
+                    - paragraph [ref=e232]: Product
+                  - generic [ref=e233]:
+                    - paragraph [ref=e234]: Tags
+                    - generic [ref=e235]:
+                      - generic [ref=e236]: product
+                      - generic [ref=e237]: updates
+                  - generic [ref=e238]:
+                    - paragraph [ref=e239]: Author
+                    - generic [ref=e240]:
+                      - generic [ref=e241]: A
+                      - generic [ref=e242]: Ada
+          - article [ref=e244]:
+            - heading "Scoped API keys" [level=3] [ref=e245]
+            - paragraph [ref=e246]: A read key for your frontend, a write key for automation. Revoke either without touching the other.
+            - generic [ref=e248]:
+              - generic [ref=e249]:
+                - generic [ref=e254]:
+                  - paragraph [ref=e255]: Frontend
+                  - paragraph [ref=e256]: lw_live_8f2k…
+                - generic [ref=e257]: content:read
+              - generic [ref=e258]:
+                - generic [ref=e263]:
+                  - paragraph [ref=e264]: Automation
+                  - paragraph [ref=e265]: lw_live_q93m…
+                - generic [ref=e266]: content:write
+          - article [ref=e268]:
+            - heading "One account, many projects" [level=3] [ref=e269]
+            - paragraph [ref=e270]: A product blog, a changelog and a client site — each with its own endpoint, keys and members.
+            - generic [ref=e272]:
+              - generic [ref=e273]:
+                - paragraph [ref=e275]: /projects/blog
+                - generic [ref=e276]: 48 posts
+              - generic [ref=e277]:
+                - paragraph [ref=e279]: /projects/changelog
+                - generic [ref=e280]: 112 posts
+              - generic [ref=e281]:
+                - paragraph [ref=e283]: /projects/client-site
+                - generic [ref=e284]: 9 posts
+          - article [ref=e286]:
+            - heading "Images, handled" [level=3] [ref=e287]
+            - paragraph [ref=e288]: Thumbnails and inline images live on Cloudinary and arrive as URLs.
+            - generic [ref=e289]: +
+          - article [ref=e303]:
+            - heading "A payload you can read" [level=3] [ref=e304]
+            - paragraph [ref=e305]: Flat JSON your components can use directly. No block trees.
+            - generic [ref=e307]:
+              - generic [ref=e308]: id
+              - generic [ref=e309]: title
+              - generic [ref=e310]: slug
+              - generic [ref=e311]: excerpt
+              - generic [ref=e312]: category
+              - generic [ref=e313]: tags
+              - generic [ref=e314]: thumbnail
+              - generic [ref=e315]: authors
+              - generic [ref=e316]: readTimeMinutes
+              - generic [ref=e317]: publishedAt
+          - article [ref=e319]:
+            - heading "Usage you can see" [level=3] [ref=e320]
+            - paragraph [ref=e321]: Requests, posts and storage against your plan, in the dashboard.
+            - generic [ref=e323]:
+              - generic [ref=e325]:
+                - generic [ref=e326]: API requests
+                - generic [ref=e327]: 312k / 500k
+              - generic [ref=e331]:
+                - generic [ref=e332]: Posts
+                - generic [ref=e333]: 4.1k / 10k
+              - generic [ref=e337]:
+                - generic [ref=e338]: Image storage
+                - generic [ref=e339]: 18 / 100 GB
+      - generic [ref=e348]:
+        - generic [ref=e349]:
+          - paragraph [ref=e350]: For developers
+          - heading "The content endpoint is the product." [level=2] [ref=e352]
+          - paragraph [ref=e353]: Keep editors in LaughingWaffle and your app in your codebase. One authenticated GET returns everything you need — no GraphQL schema, no client SDK.
+          - list [ref=e354]:
+            - listitem [ref=e355]:
+              - code [ref=e356]:
+                - generic [ref=e357]: GET
+                - text: /posts?tag=&page=&limit=
+              - generic [ref=e358]: List published posts, filter by tag, paginate
+            - listitem [ref=e359]:
+              - code [ref=e360]:
+                - generic [ref=e361]: GET
+                - text: /posts/:slug
+              - generic [ref=e362]: Fetch a single post by its slug
+            - listitem [ref=e363]:
+              - code [ref=e364]:
+                - generic [ref=e365]: POST
+                - text: /posts
+              - generic [ref=e366]: Create posts from scripts with a content:write key
+            - listitem [ref=e367]:
+              - code [ref=e368]:
+                - generic [ref=e369]: POST
+                - text: /media
+              - generic [ref=e370]: Upload images over the API
+        - generic [ref=e374]:
+          - generic [ref=e375]:
+            - tablist "Code examples" [ref=e381]:
+              - tab "fetch" [selected] [ref=e382] [cursor=pointer]
+              - tab "Next.js" [ref=e383] [cursor=pointer]
+              - tab "cURL" [ref=e384] [cursor=pointer]
+            - button "Copy" [ref=e385] [cursor=pointer]
+          - tabpanel "fetch" [ref=e386]:
+            - paragraph [ref=e387]: posts.js
+            - code [ref=e389]: "const res = await fetch( \"https://api.laughingwaffle.online/api/v1/projects/blog/posts?limit=10\", { headers: { Authorization: `Bearer ${process.env.LW_KEY}` } } ); const { data: posts } = await res.json(); // title, slug, excerpt, tags, thumbnail, authors…"
+          - generic [ref=e390]:
+            - generic [ref=e391]:
+              - generic [ref=e392]: 200 OK
+              - generic [ref=e394]: application/json
+            - code [ref=e396]: "{ \"data\": [ { \"id\": \"clv4x8k2p0001\", \"title\": \"Launch notes — December\", \"slug\": \"launch-notes-december\", \"excerpt\": \"Everything we shipped this month.\", \"category\": \"Product\", \"tags\": [\"product\", \"updates\"], \"thumbnail\": { \"url\": \"https://res.cloudinary.com/…/cover.jpg\", \"alt\": \"Launch cover\" }, \"authors\": [{ \"name\": \"Ada\", \"profilePic\": null }], \"readTimeMinutes\": 4, \"publishedAt\": \"2026-12-01T09:00:00.000Z\" } ], \"pagination\": { \"page\": 1, \"limit\": 10 } }"
+      - generic [ref=e398]:
+        - generic [ref=e399]:
+          - generic [ref=e400]:
+            - paragraph [ref=e401]: Pricing
+            - heading "Start free. Pay when your API matters." [level=2] [ref=e403]
+            - paragraph [ref=e404]: Every account starts free — no card required. When the traffic shows up, Pro gives you room for more projects, posts and requests.
+          - link "See full pricing" [ref=e405] [cursor=pointer]:
+            - /url: /pricing
+        - article [ref=e411]:
+          - generic [ref=e413]:
+            - generic [ref=e414]:
+              - paragraph [ref=e415]: For teams and higher traffic
+              - heading "Pro" [level=3] [ref=e416]
+            - generic [ref=e417]: Most popular
+          - generic [ref=e418]:
+            - generic [ref=e419]: $20
+            - generic [ref=e420]: per month
+          - paragraph [ref=e421]: Scale content delivery with higher limits and team-ready workflows later.
+          - generic [ref=e422]:
+            - generic [ref=e423]:
+              - term [ref=e424]: Projects
+              - definition [ref=e425]: "25"
+            - generic [ref=e426]:
+              - term [ref=e427]: Posts
+              - definition [ref=e428]: 10,000
+            - generic [ref=e429]:
+              - term [ref=e430]: API requests
+              - definition [ref=e431]: 500,000/mo
+            - generic [ref=e432]:
+              - term [ref=e433]: Image storage
+              - definition [ref=e434]: 100 GB
+          - list [ref=e435]:
+            - listitem [ref=e436]: Multiple projects and API keys
+            - listitem [ref=e440]: Higher API limits
+            - listitem [ref=e444]: Advanced usage history
+            - listitem [ref=e448]: Team controls later
+          - link "Start free, upgrade anytime" [ref=e452] [cursor=pointer]:
+            - /url: /signup
+      - generic [ref=e459]:
+        - heading "If it feels too heavy, it is not doing its job." [level=2] [ref=e461]
+        - paragraph [ref=e462]: No card required. One real post is enough to know.
+        - generic [ref=e463]:
+          - link "Start free" [ref=e464] [cursor=pointer]:
+            - /url: /signup
+          - link "Log in" [ref=e467] [cursor=pointer]:
+            - /url: /login
+    - contentinfo [ref=e468]:
+      - generic [ref=e469]:
+        - link "LaughingWaffle home" [ref=e470] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e472]: laughingwaffle
+        - navigation "Footer" [ref=e473]:
+          - link "Pricing" [ref=e474] [cursor=pointer]:
+            - /url: /pricing
+          - link "Log in" [ref=e475] [cursor=pointer]:
+            - /url: /login
+          - link "Sign up" [ref=e476] [cursor=pointer]:
+            - /url: /signup
+        - paragraph [ref=e477]: © 2026 LaughingWaffle
+  - button "Open Next.js Dev Tools" [ref=e483] [cursor=pointer]
+  - alert [ref=e487]
