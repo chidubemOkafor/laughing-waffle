@@ -62,13 +62,15 @@ model Session {
 }
 
 model Workspace {
-  id        String            @id @default(cuid())
-  name      String
-  plan      String            @default("free")
-  members   WorkspaceMember[]
-  projects  Project[]
-  createdAt DateTime          @default(now())
-  updatedAt DateTime          @updatedAt
+  id                  String               @id @default(cuid())
+  name                String
+  plan                String               @default("free")
+  members             WorkspaceMember[]
+  projects            Project[]
+  subscription        Subscription?
+  billingTransactions BillingTransaction[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 }
 
 model WorkspaceMember {
@@ -208,4 +210,42 @@ model ProjectInvite {
 
   @@index([projectId])
   @@index([email])
+}
+
+// One row per workspace. Mirrors the workspace's current Paystack subscription.
+model Subscription {
+  id               String    @id @default(cuid())
+  workspaceId      String    @unique
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  provider         String    @default("paystack")
+  interval         String
+  status           String
+  planCode         String
+  customerId       Int?
+  customerCode     String    @unique
+  subscriptionCode String?   @unique
+  cardBrand        String?
+  cardLast4        String?
+  currentPeriodEnd DateTime
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+// Every checkout attempt and renewal charge, keyed by Paystack reference.
+model BillingTransaction {
+  id          String    @id @default(cuid())
+  reference   String    @unique
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  interval    String
+  planCode    String
+  amount      Int
+  currency    String
+  kind        String    @default("checkout")
+  status      String    @default("pending")
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, createdAt])
 }

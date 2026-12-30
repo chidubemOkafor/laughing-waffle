@@ -13,7 +13,9 @@
     "prisma:generate:prod": "prisma generate --schema=./prisma/schema.production.prisma",
     "db:push:prod": "prisma db push --schema=./prisma/schema.production.prisma",
     "db:migrate:prod": "prisma migrate deploy --schema=./prisma/schema.production.prisma",
-    "db:rls": "tsx src/scripts/enable-rls.ts"
+    "db:rls": "tsx src/scripts/enable-rls.ts",
+    "paystack:plans": "tsx src/scripts/create-paystack-plans.ts",
+    "test:billing": "tsx src/scripts/billing-smoke-test.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

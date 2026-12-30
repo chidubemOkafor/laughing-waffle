@@ -1,3 +1,5 @@
+import { config } from "../config.js";
+
 export const planLimits = {
   free: {
     projects: 1,
@@ -30,4 +32,28 @@ export function getBillingPeriodStart() {
   date.setUTCDate(1);
   date.setUTCHours(0, 0, 0, 0);
   return date;
+}
+
+export type BillingInterval = "monthly" | "annual";
+
+/** What Pro costs, in US dollars. Shown on the site; the charge itself is in naira. */
+export const proPricing = {
+  monthly: { usd: 30, paystackInterval: "monthly", months: 1 },
+  annual: { usd: 300, paystackInterval: "annually", months: 12 }
+} as const;
+
+export const chargeCurrency = "NGN";
+
+/** Naira equivalent of the USD price in kobo, rounded to a whole naira. */
+export function getChargeAmount(interval: BillingInterval) {
+  return Math.round(proPricing[interval].usd * config.ngnPerUsd) * 100;
+}
+
+export function addMonths(date: Date, months: number) {
+  const result = new Date(date);
+  const day = result.getUTCDate();
+  result.setUTCMonth(result.getUTCMonth() + months);
+  // 31 Jan + 1 month should be 28/29 Feb, not 3 Mar.
+  if (result.getUTCDate() !== day) result.setUTCDate(0);
+  return result;
 }

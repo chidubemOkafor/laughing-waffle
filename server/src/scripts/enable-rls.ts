@@ -11,7 +11,9 @@ const tables = [
   "Post",
   "Media",
   "ApiKey",
-  "ApiRequestLog"
+  "ApiRequestLog",
+  "Subscription",
+  "BillingTransaction"
 ];
 
 for (const table of tables) {

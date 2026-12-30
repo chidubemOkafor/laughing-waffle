@@ -4,7 +4,8 @@ import { z } from "zod";
 import type { Project } from "@prisma/client";
 import { serializeProject } from "../auth/serialize.js";
 import { getSessionFromRequest } from "../auth/session.js";
-import { getBillingPeriodStart, normalizePlan, planLimits } from "../billing/plans.js";
+import { getBillingPeriodStart, planLimits } from "../billing/plans.js";
+import { getEffectivePlan } from "../billing/subscriptions.js";
 import { prisma } from "../db.js";
 import { uploadToCloudinary } from "../utils/cloudinary.js";
 import { createApiSecret, createPublicId, hashToken } from "../utils/crypto.js";
@@ -464,7 +465,7 @@ projectsRouter.get("/:projectId/usage", async (req, res) => {
   }
 
   const { project } = access;
-  const plan = normalizePlan(workspace.plan);
+  const plan = await getEffectivePlan(workspace);
   const limits = planLimits[plan];
   const billingPeriodStart = getBillingPeriodStart();
 

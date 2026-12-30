@@ -34,5 +34,15 @@ export const config = {
   emailRateLimitMax: Number(process.env.EMAIL_RATE_LIMIT_MAX ?? 5),
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME ?? "",
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY ?? "",
-  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET ?? ""
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET ?? "",
+  // "test" unless explicitly switched, so live keys can never be used by accident.
+  paystackMode: process.env.PAYSTACK_MODE === "live" ? ("live" as const) : ("test" as const),
+  paystackSecretKey: process.env.PAYSTACK_SECRET_KEY ?? "",
+  paystackPlanMonthly: process.env.PAYSTACK_PLAN_MONTHLY ?? "",
+  paystackPlanAnnual: process.env.PAYSTACK_PLAN_ANNUAL ?? "",
+  // Prices are set in USD and charged in naira at this rate.
+  ngnPerUsd: Number(process.env.NGN_PER_USD ?? 0),
+  paystackBaseUrl: process.env.PAYSTACK_BASE_URL ?? "https://api.paystack.co"
 };
+
+export const allowedOrigins = new Set([...clientOrigins, "http://localhost:3000", "http://127.0.0.1:3000"]);
