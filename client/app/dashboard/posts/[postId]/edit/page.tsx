@@ -176,31 +176,31 @@ export default function EditPostPage() {
             <p className="mt-2 text-sm text-slate">Update this post in {activeProject.name}.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/dashboard/posts/${params.postId}`} className="inline-flex h-10 items-center rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40">
+            <Link href={`/dashboard/posts/${params.postId}`} className="btn btn-secondary">
               Cancel
             </Link>
-            <button type="submit" className="h-10 rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49] disabled:cursor-not-allowed disabled:opacity-70" disabled={saving || loading}>
+            <button type="submit" className="btn btn-primary" disabled={saving || loading}>
               {saving ? "Saving..." : "Save changes"}
             </button>
           </div>
         </section>
 
-        {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+        {error ? <p className="alert alert-error">{error}</p> : null}
 
         <section className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-6">
-            <div className="rounded-lg border border-cloud bg-white p-4 shadow-sm space-y-4">
+            <div className="card p-4 space-y-4">
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-ink">Title</span>
-                <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" value={title} onChange={(e) => setTitle(e.target.value)} required />
+                <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
               </label>
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-ink">Slug</span>
-                <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" value={slug} onChange={(e) => setSlug(e.target.value)} required />
+                <input className="input" value={slug} onChange={(e) => setSlug(e.target.value)} required />
               </label>
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-ink">Excerpt</span>
-                <textarea className="min-h-24 w-full resize-y rounded-lg border border-cloud bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
+                <textarea className="input h-auto py-2 min-h-24 resize-y" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} />
               </label>
             </div>
 
@@ -219,7 +219,7 @@ export default function EditPostPage() {
           </div>
 
           <aside className="min-w-0 space-y-6">
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Thumbnail</h3>
               <div className="mt-4 rounded-lg border border-dashed border-cloud bg-paper/70 p-4 text-center">
                 {thumbnailUrl ? (
@@ -232,35 +232,35 @@ export default function EditPostPage() {
                 <p className="mt-3 text-sm text-slate">Used for post cards and API consumers.</p>
                 <label className="mt-3 block space-y-1.5 text-left">
                   <span className="text-xs font-medium text-ink">Thumbnail URL</span>
-                  <input className="h-9 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="https://…" type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} />
+                  <input className="input input-sm" placeholder="https://…" type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} />
                 </label>
-                <label className="mt-3 inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-cloud bg-white px-3 text-sm font-semibold text-ink transition hover:border-slate/40">
+                <label className="btn btn-secondary btn-sm mt-3">
                   {uploading === "thumbnail" ? "Uploading..." : "Upload from computer"}
                   <input className="sr-only" type="file" accept="image/*" disabled={Boolean(uploading)} onChange={(e) => handleThumbnailUpload(e.target.files?.[0])} />
                 </label>
                 <label className="mt-3 block space-y-1.5 text-left">
                   <span className="text-xs font-medium text-ink">Alt text</span>
-                  <input className="h-9 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="Describe the image" value={thumbnailAlt} onChange={(e) => setThumbnailAlt(e.target.value)} />
+                  <input className="input input-sm" placeholder="Describe the image" value={thumbnailAlt} onChange={(e) => setThumbnailAlt(e.target.value)} />
                 </label>
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Publishing</h3>
               <div className="mt-4 space-y-4">
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Status</span>
-                  <select className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" value={status} onChange={(e) => setStatus(e.target.value)}>
+                  <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
                     {statuses.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </label>
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Publish date</span>
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" type="date" value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
+                  <input className="input" type="date" value={publishDate} onChange={(e) => setPublishDate(e.target.value)} />
                 </label>
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Category</span>
-                  <select className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" value={category} onChange={(e) => setCategory(e.target.value)}>
+                  <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
                     <option value="">Select category</option>
                     {categories.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
@@ -268,18 +268,18 @@ export default function EditPostPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Author</h3>
               <div className="mt-4 space-y-4">
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Author name</span>
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="Ada Lovelace" value={authorName} onChange={(e) => setAuthorName(e.target.value)} />
+                  <input className="input" placeholder="Ada Lovelace" value={authorName} onChange={(e) => setAuthorName(e.target.value)} />
                 </label>
                 <div className="space-y-2">
                   <span className="text-sm font-medium text-ink block">Profile image</span>
                   {authorProfilePic ? <img className="h-12 w-12 rounded-full border border-cloud object-cover" src={authorProfilePic} alt="" /> : null}
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="https://…" type="url" value={authorProfilePic} onChange={(e) => setAuthorProfilePic(e.target.value)} />
-                  <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-cloud bg-white px-3 text-sm font-semibold text-ink transition hover:border-slate/40">
+                  <input className="input" placeholder="https://…" type="url" value={authorProfilePic} onChange={(e) => setAuthorProfilePic(e.target.value)} />
+                  <label className="btn btn-secondary btn-sm">
                     {uploading === "author-avatar" ? "Uploading..." : "Upload from computer"}
                     <input className="sr-only" type="file" accept="image/*" disabled={Boolean(uploading)} onChange={(e) => handleAuthorPicUpload(e.target.files?.[0])} />
                   </label>
@@ -287,11 +287,11 @@ export default function EditPostPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Tags</h3>
               <label className="mt-4 block space-y-2">
                 <span className="text-sm font-medium text-ink">Add tags</span>
-                <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="cms, api, editorial" value={tags} onChange={(e) => setTags(e.target.value)} />
+                <input className="input" placeholder="cms, api, editorial" value={tags} onChange={(e) => setTags(e.target.value)} />
               </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 {splitTags(tags).map((tag) => (
@@ -300,16 +300,16 @@ export default function EditPostPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">SEO</h3>
               <div className="mt-4 space-y-4">
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Meta title</span>
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="Title shown in search" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} />
+                  <input className="input" placeholder="Title shown in search" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} />
                 </label>
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Meta description</span>
-                  <textarea className="min-h-24 w-full resize-y rounded-lg border border-cloud bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="Description shown in search previews." maxLength={280} value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} />
+                  <textarea className="input h-auto py-2 min-h-24 resize-y" placeholder="Description shown in search previews." maxLength={280} value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} />
                 </label>
               </div>
             </section>

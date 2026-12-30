@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import posthog from "posthog-js";
 import { API_URL } from "@/lib/api";
+import { readNextParam, safeNextPath } from "@/lib/next-path";
 
 export function LoginForm() {
   const router = useRouter();
@@ -39,9 +40,7 @@ export function LoginForm() {
 
       posthog.capture("logged_in");
 
-      const next =
-        typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
-      router.push((next?.startsWith("/dashboard") ? next : "/dashboard") as Route);
+      router.push(safeNextPath(readNextParam()) as Route);
       router.refresh();
     } catch {
       setError("Unable to reach the backend. Make sure the server is running on port 4000.");
@@ -55,7 +54,7 @@ export function LoginForm() {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink">Email</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="email"
           name="email"
           placeholder="you@example.com"
@@ -67,7 +66,7 @@ export function LoginForm() {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink" >Password</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="password"
           name="password"
           placeholder="Enter your password"
@@ -78,7 +77,7 @@ export function LoginForm() {
 
       <div className="flex items-center justify-between gap-4 text-sm">
         <label className="inline-flex items-center gap-2 text-slate">
-          <input name="remember" type="checkbox" className="h-4 w-4 rounded border-cloud text-coral focus:ring-coral" defaultChecked />
+          <input name="remember" type="checkbox" className="h-4 w-4 rounded border-cloud text-brand focus:ring-brand" defaultChecked />
           Remember me
         </label>
         <Link href="/forgot-password" className="font-medium text-slate transition hover:text-ink">
@@ -86,11 +85,11 @@ export function LoginForm() {
         </Link>
       </div>
 
-      {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+      {error ? <p className="alert alert-error">{error}</p> : null}
 
       <button
         type="submit"
-        className="h-11 w-full rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-[#1b2029] disabled:cursor-not-allowed disabled:opacity-70"
+        className="btn btn-primary w-full"
         disabled={loading}
       >
         {loading ? "Signing in..." : "Sign in"}

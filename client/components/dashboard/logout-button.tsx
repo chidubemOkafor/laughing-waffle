@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { API_URL } from "@/lib/api";
 
-export function LogoutButton({ compact = false }: { compact?: boolean }) {
+export function LogoutButton() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -26,9 +26,7 @@ export function LogoutButton({ compact = false }: { compact?: boolean }) {
     <button
       type="button"
       className={[
-        compact
-          ? "whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate transition hover:bg-cloud/60 hover:text-ink"
-          : "block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-slate transition hover:bg-cloud/60 hover:text-ink",
+        "block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-slate transition hover:bg-cloud/60 hover:text-ink",
         loading ? "cursor-not-allowed opacity-60" : ""
       ].join(" ")}
       disabled={loading}

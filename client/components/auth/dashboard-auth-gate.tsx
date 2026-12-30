@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import posthog from "posthog-js";
+import type { Route } from "next";
 import { API_URL } from "@/lib/api";
+import { withNext } from "@/lib/next-path";
 
 export function DashboardAuthGate({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -14,6 +16,9 @@ export function DashboardAuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
+    // Come back to the same page after signing in (e.g. returning from checkout).
+    const loginPath = withNext("/login", window.location.pathname + window.location.search) as Route;
+
     async function checkSession() {
       try {
         const response = await fetch(`${API_URL}/api/auth/me`, {
@@ -21,7 +26,7 @@ export function DashboardAuthGate({ children }: { children: ReactNode }) {
         });
 
         if (!response.ok) {
-          router.replace("/login");
+          router.replace(loginPath);
           return;
         }
 
@@ -35,7 +40,7 @@ export function DashboardAuthGate({ children }: { children: ReactNode }) {
           setAuthorized(true);
         }
       } catch {
-        router.replace("/login");
+        router.replace(loginPath);
       } finally {
         if (!cancelled) {
           setChecking(false);

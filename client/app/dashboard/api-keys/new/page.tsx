@@ -96,13 +96,13 @@ export default function NewApiKeyPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/dashboard/api-keys"
-              className="inline-flex h-10 items-center rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40"
+              className="btn btn-secondary"
             >
               Cancel
             </Link>
             <button
               type="submit"
-              className="h-10 rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49] disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn btn-primary"
               disabled={loading}
             >
               {loading ? "Generating..." : "Generate key"}
@@ -110,7 +110,7 @@ export default function NewApiKeyPage() {
           </div>
         </section>
 
-        {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+        {error ? <p className="alert alert-error">{error}</p> : null}
 
         {secret ? (
           <section className="rounded-lg border border-[rgba(35,184,169,0.28)] bg-[rgba(35,184,169,0.08)] p-4">
@@ -127,13 +127,13 @@ export default function NewApiKeyPage() {
 
         <section className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-6">
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Key details</h3>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="block space-y-2 sm:col-span-2">
                   <span className="text-sm font-medium text-ink">Key name</span>
                   <input
-                    className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                    className="input"
                     name="name"
                     placeholder="Website delivery"
                     type="text"
@@ -146,7 +146,7 @@ export default function NewApiKeyPage() {
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Environment</span>
                   <select
-                    className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                    className="input"
                     name="environment"
                     defaultValue="production"
                   >
@@ -159,7 +159,7 @@ export default function NewApiKeyPage() {
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Expiration</span>
                   <select
-                    className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                    className="input"
                     name="expiresInDays"
                     defaultValue="90"
                   >
@@ -171,9 +171,9 @@ export default function NewApiKeyPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Permissions</h3>
-              <div className="mt-4 grid gap-4 md:grid-cols-3">
+              <div className="mt-4 grid gap-4">
                 {permissionGroups.map((group) => (
                   <div key={group.title} className="rounded-lg border border-cloud p-3">
                     <p className="text-sm font-semibold text-ink">{group.title}</p>
@@ -181,7 +181,7 @@ export default function NewApiKeyPage() {
                       {group.permissions.map((permission) => (
                         <label key={permission.value} className="flex items-start gap-2 text-sm text-slate">
                           <input
-                            className="mt-0.5 h-4 w-4 rounded border-cloud text-coral focus:ring-coral"
+                            className="mt-0.5 h-4 w-4 rounded border-cloud text-brand focus:ring-brand"
                             type="checkbox"
                             checked={selectedScopes.includes(permission.value)}
                             onChange={() => toggleScope(permission.value)}
@@ -197,7 +197,7 @@ export default function NewApiKeyPage() {
           </div>
 
           <aside className="min-w-0 space-y-6">
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Recommended presets</h3>
               <div className="mt-4 space-y-3">
                 {presets.map((preset) => (
@@ -213,10 +213,10 @@ export default function NewApiKeyPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-ink p-4 text-white shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold">Key preview</h3>
-              <p className="mt-1 text-sm text-white/60">The secret is shown once after generation.</p>
-              <div className="mt-5 rounded-lg border border-white/10 bg-white/5 p-3 font-mono text-xs text-white/75">
+              <p className="mt-1 text-sm text-slate">The secret is shown once after generation.</p>
+              <div className="mt-5 rounded-lg border border-cloud bg-paper p-3 font-mono text-xs text-slate">
                 {maskedKey || "lw_live_************"}
               </div>
             </section>

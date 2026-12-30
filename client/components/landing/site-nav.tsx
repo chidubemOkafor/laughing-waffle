@@ -1,80 +1,84 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import type { Route } from "next";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 
 const links = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#developers", label: "Developers" }
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#features", label: "Features" },
+  { href: "/#developers", label: "Developers" },
+  { href: "/pricing", label: "Pricing" }
 ];
 
 export function SiteNav() {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-5">
-      <nav
-        aria-label="Main"
-        className={[
-          "pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full py-2 pl-3 pr-2 transition-all duration-500",
-          scrolled
-            ? "border border-white/10 bg-[#0d0e13]/75 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl"
-            : "border border-transparent bg-transparent"
-        ].join(" ")}
-      >
-        <Link href="/" className="group flex items-center gap-2.5" aria-label="LaughingWaffle home">
-          <span className="relative h-9 w-9 overflow-hidden rounded-full ring-1 ring-white/15 transition-transform duration-500 group-hover:rotate-[18deg]">
-            <img src="/laughingwaffle-logo.png" alt="" className="h-full w-full object-cover" />
-          </span>
-          <span className="text-[17px] font-extrabold tracking-tight text-[#fff4e3]">
-            laughing<span className="text-amber">waffle</span>
-          </span>
-        </Link>
+    <header
+      className="sticky top-0 z-50 border-b border-cloud bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8"
+      onKeyDown={(event) => event.key === "Escape" && close()}
+    >
+      <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3">
+        <BrandLogo />
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {links.map((link) => (
-            <a
+            <Link
               key={link.href}
-              href={link.href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-white/65 transition hover:bg-white/[0.06] hover:text-white"
+              href={link.href as Route}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-slate transition hover:bg-paper hover:text-ink"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
-          <Link
-            href="/pricing"
-            className="rounded-full px-4 py-2 text-sm font-medium text-white/65 transition hover:bg-white/[0.06] hover:text-white"
-          >
-            Pricing
-          </Link>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <Link
-            href="/login"
-            className="rounded-full px-3 py-2 text-sm font-semibold text-white/75 transition hover:text-white sm:px-4"
-          >
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="btn hidden text-slate hover:text-ink sm:inline-flex">
             Log in
           </Link>
-          <Link
-            href="/signup"
-            className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-coral px-4 text-sm font-bold text-white shadow-[0_8px_24px_-8px_rgba(255,107,90,0.8)] transition hover:bg-[#ff7d6d] sm:px-5"
-          >
+          <Link href="/signup" className="btn btn-primary hidden sm:inline-flex">
             Start free
-            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
-              →
-            </span>
           </Link>
+          <button
+            type="button"
+            className="btn btn-secondary w-10 px-0 lg:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
         </div>
       </nav>
+
+      {open ? (
+        <div id="site-menu" className="absolute inset-x-0 border-b border-cloud bg-white px-4 py-3 shadow-lift sm:px-6 lg:hidden">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href as Route}
+              onClick={close}
+              className="block rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-paper"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-cloud pt-4 sm:hidden">
+            <Link href="/login" className="btn btn-secondary">
+              Log in
+            </Link>
+            <Link href="/signup" className="btn btn-primary">
+              Start free
+            </Link>
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }

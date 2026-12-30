@@ -146,12 +146,12 @@ export default function NewPostPage() {
             <p className="mt-2 text-sm text-slate">Create a live post inside {activeProject.name}.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/dashboard/posts" className="inline-flex h-10 items-center rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40">
+            <Link href="/dashboard/posts" className="btn btn-secondary">
               Cancel
             </Link>
             <button
               type="button"
-              className="h-10 rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40 disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn btn-secondary"
               disabled={Boolean(saving)}
               onClick={() => submitPost("draft")}
             >
@@ -159,7 +159,7 @@ export default function NewPostPage() {
             </button>
             <button
               type="button"
-              className="h-10 rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49] disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn btn-primary"
               disabled={Boolean(saving)}
               onClick={() => submitPost("publish")}
             >
@@ -168,15 +168,15 @@ export default function NewPostPage() {
           </div>
         </section>
 
-        {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+        {error ? <p className="alert alert-error">{error}</p> : null}
 
         <section className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-6">
-            <div className="rounded-lg border border-cloud bg-white p-4 shadow-sm space-y-4">
+            <div className="card p-4 space-y-4">
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-ink">Title</span>
                 <input
-                  className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                  className="input"
                   placeholder="Untitled post"
                   type="text"
                   value={title}
@@ -189,7 +189,7 @@ export default function NewPostPage() {
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-ink">Slug</span>
                 <input
-                  className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                  className="input"
                   placeholder="untitled-post"
                   type="text"
                   value={slug}
@@ -203,7 +203,7 @@ export default function NewPostPage() {
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-ink">Excerpt</span>
                 <textarea
-                  className="min-h-24 w-full resize-y rounded-lg border border-cloud bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                  className="input h-auto py-2 min-h-24 resize-y"
                   name="excerpt"
                   placeholder="Short summary for previews, SEO, and API consumers."
                   maxLength={500}
@@ -220,7 +220,7 @@ export default function NewPostPage() {
           </div>
 
           <aside className="min-w-0 space-y-6">
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Thumbnail</h3>
               <div className="mt-4 rounded-lg border border-dashed border-cloud bg-paper/70 p-4 text-center">
                 {thumbnailUrl ? (
@@ -233,53 +233,53 @@ export default function NewPostPage() {
                 <p className="mt-3 text-sm text-slate">Used for post cards and API consumers.</p>
                 <label className="mt-3 block space-y-1.5 text-left">
                   <span className="text-xs font-medium text-ink">Thumbnail URL</span>
-                  <input className="h-9 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="https://…" type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} />
+                  <input className="input input-sm" placeholder="https://…" type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} />
                 </label>
-                <label className="mt-3 inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-cloud bg-white px-3 text-sm font-semibold text-ink transition hover:border-slate/40">
+                <label className="btn btn-secondary btn-sm mt-3">
                   {uploading === "thumbnail" ? "Uploading..." : "Upload from computer"}
                   <input className="sr-only" type="file" accept="image/*" disabled={Boolean(uploading)} onChange={(e) => handleThumbnailUpload(e.target.files?.[0])} />
                 </label>
                 <label className="mt-3 block space-y-1.5 text-left">
                   <span className="text-xs font-medium text-ink">Alt text</span>
-                  <input className="h-9 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" name="thumbnailAlt" placeholder="Describe the image" type="text" />
+                  <input className="input input-sm" name="thumbnailAlt" placeholder="Describe the image" type="text" />
                 </label>
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Publishing</h3>
               <div className="mt-4 space-y-4">
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Status</span>
-                  <select className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" value={status} onChange={(e) => setStatus(e.target.value)}>
+                  <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
                     {statuses.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </label>
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Publish date</span>
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" name="publishDate" type="date" />
+                  <input className="input" name="publishDate" type="date" />
                 </label>
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Category</span>
-                  <select className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" name="category">
+                  <select className="input" name="category">
                     {categories.map((c) => <option key={c}>{c}</option>)}
                   </select>
                 </label>
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Author</h3>
               <div className="mt-4 space-y-4">
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Author name</span>
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" name="authorName" placeholder="Ada Lovelace" type="text" maxLength={120} />
+                  <input className="input" name="authorName" placeholder="Ada Lovelace" type="text" maxLength={120} />
                 </label>
                 <div className="space-y-2">
                   <span className="text-sm font-medium text-ink block">Profile image</span>
                   {authorProfilePic ? <img className="h-12 w-12 rounded-full border border-cloud object-cover" src={authorProfilePic} alt="" /> : null}
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" name="authorProfilePic" placeholder="https://…" type="url" value={authorProfilePic} onChange={(e) => setAuthorProfilePic(e.target.value)} />
-                  <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-cloud bg-white px-3 text-sm font-semibold text-ink transition hover:border-slate/40">
+                  <input className="input" name="authorProfilePic" placeholder="https://…" type="url" value={authorProfilePic} onChange={(e) => setAuthorProfilePic(e.target.value)} />
+                  <label className="btn btn-secondary btn-sm">
                     {uploading === "author-avatar" ? "Uploading..." : "Upload from computer"}
                     <input className="sr-only" type="file" accept="image/*" disabled={Boolean(uploading)} onChange={(e) => handleAuthorPicUpload(e.target.files?.[0])} />
                   </label>
@@ -287,11 +287,11 @@ export default function NewPostPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Tags</h3>
               <label className="mt-4 block space-y-2">
                 <span className="text-sm font-medium text-ink">Add tags</span>
-                <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" placeholder="cms, api, editorial" value={tags} onChange={(e) => setTags(e.target.value)} />
+                <input className="input" placeholder="cms, api, editorial" value={tags} onChange={(e) => setTags(e.target.value)} />
               </label>
               <div className="mt-3 flex flex-wrap gap-2">
                 {splitTags(tags).map((tag) => (
@@ -300,16 +300,16 @@ export default function NewPostPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">SEO</h3>
               <div className="mt-4 space-y-4">
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Meta title</span>
-                  <input className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" name="seoTitle" placeholder="Title shown in search" type="text" />
+                  <input className="input" name="seoTitle" placeholder="Title shown in search" type="text" />
                 </label>
                 <label className="block space-y-2">
                   <span className="text-sm font-medium text-ink">Meta description</span>
-                  <textarea className="min-h-24 w-full resize-y rounded-lg border border-cloud bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]" name="seoDescription" placeholder="Description shown in search previews." maxLength={280} />
+                  <textarea className="input h-auto py-2 min-h-24 resize-y" name="seoDescription" placeholder="Description shown in search previews." maxLength={280} />
                 </label>
               </div>
             </section>

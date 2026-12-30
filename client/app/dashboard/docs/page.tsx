@@ -93,7 +93,7 @@ const uploadImageResponseExample = `{
 
 function CodeBlock({ label, code }: { label: string; code: string }) {
   return (
-    <section className="min-w-0 rounded-lg border border-cloud bg-white shadow-sm">
+    <section className="min-w-0 card">
       <div className="border-b border-cloud px-4 py-3">
         <h3 className="text-base font-semibold text-ink">{label}</h3>
       </div>
@@ -216,7 +216,7 @@ const data = await response.json();`;
   -H "Authorization: Bearer YOUR_DELETE_ONLY_API_KEY"`;
 
   return (
-    <main className="overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
+    <main className="px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -231,7 +231,7 @@ const data = await response.json();`;
           </div>
           <Link
             href="/dashboard/api-keys/new"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49]"
+            className="btn btn-primary"
           >
             Create API key
           </Link>
@@ -239,7 +239,7 @@ const data = await response.json();`;
 
         <section className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-6">
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 List posts endpoint
               </h3>
@@ -257,7 +257,7 @@ const data = await response.json();`;
             <CodeBlock label="List posts with cURL" code={curlExample} />
             <CodeBlock label="List posts response" code={responseExample} />
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 Single post endpoint
               </h3>
@@ -283,7 +283,7 @@ const data = await response.json();`;
               code={singlePostResponseExample}
             />
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 Create post endpoint
               </h3>
@@ -297,7 +297,7 @@ const data = await response.json();`;
               </p>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 How create post works
               </h3>
@@ -436,7 +436,7 @@ const data = await response.json();`;
               code={createPostResponseExample}
             />
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 Upload image endpoint
               </h3>
@@ -453,7 +453,7 @@ const data = await response.json();`;
               </p>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 How image upload works
               </h3>
@@ -527,7 +527,7 @@ const data = await response.json();`;
               code={uploadImageResponseExample}
             />
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Update post endpoint</h3>
               <div className="mt-4 max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-cloud bg-paper p-3 font-mono text-sm text-ink">
                 PATCH {updateEndpoint}
@@ -541,7 +541,7 @@ const data = await response.json();`;
             <CodeBlock label="Update post with cURL" code={updatePostCurlExample} />
             <CodeBlock label="Update post response" code={updatePostResponseExample} />
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">Delete post endpoint</h3>
               <div className="mt-4 max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-cloud bg-paper p-3 font-mono text-sm text-ink">
                 DELETE {updateEndpoint}
@@ -557,7 +557,7 @@ const data = await response.json();`;
           </div>
 
           <aside className="min-w-0 space-y-6">
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 Authentication
               </h3>
@@ -578,7 +578,7 @@ const data = await response.json();`;
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold text-ink">
                 Query options
               </h3>
@@ -598,9 +598,9 @@ const data = await response.json();`;
               </div>
             </section>
 
-            <section className="rounded-lg border border-cloud bg-ink p-4 text-white shadow-sm">
+            <section className="card p-4">
               <h3 className="text-base font-semibold">Next.js example</h3>
-              <p className="mt-2 text-sm leading-6 text-white/65">
+              <p className="mt-2 text-sm leading-6 text-slate">
                 Use the fetch example in a Server Component or route handler
                 when the API key should stay private.
               </p>

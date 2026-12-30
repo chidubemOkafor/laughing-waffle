@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink">Email</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="email"
           name="email"
           placeholder="you@example.com"
@@ -55,12 +55,12 @@ export function ForgotPasswordForm() {
         />
       </label>
 
-      {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
-      {success ? <p className="rounded-lg bg-[rgba(52,168,122,0.12)] px-3 py-2 text-sm text-[#217250]">{success}</p> : null}
+      {error ? <p className="alert alert-error">{error}</p> : null}
+      {success ? <p className="alert alert-success">{success}</p> : null}
 
       <button
         type="submit"
-        className="h-11 w-full rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-[#1b2029] disabled:cursor-not-allowed disabled:opacity-70"
+        className="btn btn-primary w-full"
         disabled={loading}
       >
         {loading ? "Sending reset link..." : "Send reset link"}

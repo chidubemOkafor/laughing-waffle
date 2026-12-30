@@ -88,26 +88,26 @@ export default function PostPreviewPage() {
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/dashboard/posts" className="inline-flex h-10 items-center rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink">
+            <Link href="/dashboard/posts" className="btn btn-secondary">
               Back
             </Link>
             {post ? (
-              <Link href={`/dashboard/posts/${post.id}/edit` as Route} className="inline-flex h-10 items-center rounded-lg bg-coral px-4 text-sm font-semibold text-white">
+              <Link href={`/dashboard/posts/${post.id}/edit` as Route} className="btn btn-primary">
                 Edit
               </Link>
             ) : null}
           </div>
         </section>
 
-        {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+        {error ? <p className="alert alert-error">{error}</p> : null}
         {loading ? <p className="rounded-lg border border-cloud bg-white p-4 text-sm text-slate">Loading live post...</p> : null}
 
         {post ? (
-          <article className="overflow-hidden rounded-xl border border-cloud bg-white shadow-sm">
-            {post.thumbnail ? <img src={post.thumbnail.url} alt={post.thumbnail.alt ?? ""} className="h-72 w-full object-cover" /> : null}
-            <div className="space-y-5 p-6">
+          <article className="overflow-hidden card">
+            {post.thumbnail ? <img src={post.thumbnail.url} alt={post.thumbnail.alt ?? ""} className="h-48 w-full sm:h-72 object-cover" /> : null}
+            <div className="space-y-5 p-4 [overflow-wrap:anywhere] sm:p-6">
               <div>
-                <p className="text-sm font-semibold text-coral">{post.category || "Uncategorized"}</p>
+                <p className="text-sm font-semibold text-brand">{post.category || "Uncategorized"}</p>
                 <h1 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">{post.title}</h1>
                 {post.authors.length > 0 ? (
                   <p className="mt-2 text-sm font-medium text-slate">

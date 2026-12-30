@@ -128,17 +128,17 @@ export default function ApiKeysPage() {
           </div>
           <Link
             href="/dashboard/api-keys/new"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49]"
+            className="btn btn-primary"
           >
             Create API key
           </Link>
         </section>
 
-        {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+        {error ? <p className="alert alert-error">{error}</p> : null}
 
         <section className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0 rounded-lg border border-cloud bg-white shadow-sm">
-            <div className="grid grid-cols-[minmax(0,1fr)_minmax(180px,260px)_120px_110px_90px] gap-4 border-b border-cloud px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate max-xl:hidden">
+          <div className="min-w-0 card">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(180px,260px)_120px_110px_90px] gap-4 border-b border-cloud px-4 py-3 text-xs font-medium text-slate max-xl:hidden">
               <span>Name</span>
               <span>Scopes</span>
               <span>Last used</span>
@@ -170,11 +170,11 @@ export default function ApiKeysPage() {
                     ))}
                   </div>
 
-                  <span className="text-sm text-slate">{key.lastUsedAt ? formatDate(key.lastUsedAt) : "Never"}</span>
-                  <span className="text-sm text-slate">{formatDate(key.expiresAt)}</span>
+                  <span className="text-sm text-slate"><span className="xl:hidden">Last used: </span>{key.lastUsedAt ? formatDate(key.lastUsedAt) : "Never"}</span>
+                  <span className="text-sm text-slate"><span className="xl:hidden">Expires: </span>{formatDate(key.expiresAt)}</span>
                   <button
                     type="button"
-                    className="h-9 rounded-lg border border-[rgba(255,107,90,0.28)] px-3 text-sm font-semibold text-[#b83628] transition hover:bg-[rgba(255,107,90,0.08)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn btn-danger-outline btn-sm justify-self-start"
                     disabled={revokingId === key.id}
                     onClick={() => setPendingRevokeKey(key)}
                   >
@@ -191,7 +191,7 @@ export default function ApiKeysPage() {
                   <p className="mt-2 text-sm text-slate">Create a key for {activeProject.name} to use the content API.</p>
                   <Link
                     href="/dashboard/api-keys/new"
-                    className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49]"
+                    className="btn btn-primary mt-5"
                   >
                     Create API key
                   </Link>
@@ -200,19 +200,19 @@ export default function ApiKeysPage() {
             </div>
           </div>
 
-          <aside className="min-w-0 rounded-lg border border-cloud bg-ink p-4 text-white shadow-sm">
+          <aside className="min-w-0 card p-4">
             <h3 className="text-base font-semibold">Current endpoint</h3>
-            <p className="mt-1 text-sm text-white/60">Use project keys with this public route.</p>
-            <div className="mt-5 max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-white/10 bg-white/5 p-3 font-mono text-xs text-white/75">
+            <p className="mt-1 text-sm text-slate">Use project keys with this public route.</p>
+            <div className="mt-5 max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-cloud bg-paper p-3 font-mono text-xs text-slate">
               GET {getProjectApiBase(activeProject)}
             </div>
-            <div className="mt-5 space-y-3 text-sm text-white/65">
+            <div className="mt-5 space-y-3 text-sm text-slate">
               <p>Use read keys only for server-side delivery of published content.</p>
               <p>Rotate keys regularly and revoke anything exposed.</p>
             </div>
             <Link
               href="/dashboard/docs"
-              className="mt-5 inline-flex h-10 items-center rounded-lg bg-white px-3 text-sm font-semibold text-ink transition hover:bg-paper"
+              className="btn btn-secondary mt-5"
             >
               View docs
             </Link>
@@ -221,9 +221,9 @@ export default function ApiKeysPage() {
       </div>
 
       {pendingRevokeKey ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/45 px-4 py-8 backdrop-blur-sm">
-          <section className="w-full max-w-md rounded-2xl border border-cloud bg-white p-5 shadow-soft">
-            <div className="rounded-full bg-[rgba(255,107,90,0.12)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#b83628]">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate/25 px-4 py-8 backdrop-blur-sm">
+          <section className="w-full max-w-md card p-5">
+            <div className="inline-block rounded-full bg-[rgba(220,38,38,0.08)] px-3 py-1 text-xs font-semibold text-[#b42318]">
               Revoke key
             </div>
             <h3 className="mt-4 text-xl font-semibold text-ink">Revoke this API key?</h3>
@@ -237,7 +237,7 @@ export default function ApiKeysPage() {
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
-                className="h-10 rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40"
+                className="btn btn-secondary"
                 disabled={revokingId === pendingRevokeKey.id}
                 onClick={() => setPendingRevokeKey(null)}
               >
@@ -245,7 +245,7 @@ export default function ApiKeysPage() {
               </button>
               <button
                 type="button"
-                className="h-10 rounded-lg bg-[#b83628] px-4 text-sm font-semibold text-white transition hover:bg-[#9f2e23] disabled:cursor-not-allowed disabled:opacity-70"
+                className="btn btn-danger"
                 disabled={revokingId === pendingRevokeKey.id}
                 onClick={revokeApiKey}
               >

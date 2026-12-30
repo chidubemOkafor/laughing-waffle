@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { getProjectApiBase, useProjects } from "@/components/dashboard/project-context";
 import { API_URL } from "@/lib/api";
 import { cachedFetch } from "@/lib/fetch-cache";
@@ -68,7 +68,7 @@ function StatusBadge({ status }: { status: string }) {
     Published: "bg-[rgba(35,184,169,0.12)] text-[#127b72]",
     Review: "bg-[rgba(244,183,64,0.16)] text-[#875f08]",
     Draft: "bg-cloud text-slate",
-    Scheduled: "bg-[rgba(91,141,239,0.14)] text-[#315fa7]"
+    Scheduled: "bg-[rgba(37,99,235,0.10)] text-[#1d4ed8]"
   };
 
   return (
@@ -144,33 +144,32 @@ export default function DashboardPage() {
               <p className="mt-1 text-sm text-slate">{activeProject.description}</p>
             ) : null}
           </div>
-          <div className="flex items-center gap-2 text-sm">
-            {rangeOptions.map((option, i) => (
-              <Fragment key={option.value}>
-                {i > 0 && <span className="select-none text-cloud" aria-hidden>·</span>}
+          <div className="inline-flex self-start rounded-xl border border-cloud bg-white p-1 text-sm">
+            {rangeOptions.map((option) => (
                 <button
+                  key={option.value}
                   type="button"
+                  aria-pressed={range === option.value}
                   onClick={() => setRange(option.value)}
                   className={
                     range === option.value
-                      ? "font-semibold text-ink"
-                      : "text-slate transition hover:text-ink"
+                      ? "rounded-lg bg-brand-soft px-3 py-1.5 font-semibold text-brand-dark"
+                      : "rounded-lg px-3 py-1.5 text-slate transition hover:text-ink"
                   }
                 >
                   {option.label}
                 </button>
-              </Fragment>
             ))}
           </div>
         </div>
 
         {error ? (
-          <p className="rounded-lg bg-[rgba(255,107,90,0.08)] px-3 py-2 text-sm text-[#b83628]">{error}</p>
+          <p className="alert alert-error">{error}</p>
         ) : null}
 
-        <div className="grid grid-cols-2 gap-px bg-cloud sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {dashboard.metrics.map((metric) => (
-            <div key={metric.label} className="bg-paper px-5 py-5">
+            <div key={metric.label} className="card min-w-0 p-4 sm:p-5">
               <p className="text-xs text-slate">{metric.label}</p>
               <p className="mt-2 text-3xl font-semibold tabular-nums text-ink">
                 {loading ? <span className="text-cloud select-none">—</span> : formatMetricValue(metric.value)}
@@ -180,9 +179,9 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_260px]">
           <div className="min-w-0">
-            <div className="mb-3 flex items-center justify-between gap-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-ink">
                 Recent posts
                 {!loading ? (
@@ -190,7 +189,7 @@ export default function DashboardPage() {
                 ) : null}
               </h2>
               <select
-                className="h-8 rounded-lg border border-cloud bg-white px-2 text-sm font-medium text-ink outline-none transition focus:border-sky focus:ring-2 focus:ring-[rgba(91,141,239,0.12)]"
+                className="input w-auto input-sm"
                 value={postFilter}
                 onChange={(event) => setPostFilter(event.target.value as PostFilter)}
               >
@@ -200,23 +199,23 @@ export default function DashboardPage() {
               </select>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-cloud">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <thead className="border-b border-cloud bg-white text-xs uppercase tracking-[0.1em] text-slate">
+            <div className="card overflow-hidden">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-cloud bg-white text-xs text-slate">
                   <tr>
                     <th className="px-4 py-2.5 font-semibold">Title</th>
                     <th className="px-4 py-2.5 font-semibold">Status</th>
-                    <th className="px-4 py-2.5 font-semibold">Category</th>
-                    <th className="px-4 py-2.5 font-semibold">Updated</th>
+                    <th className="hidden px-4 py-2.5 font-semibold md:table-cell">Category</th>
+                    <th className="hidden px-4 py-2.5 font-semibold sm:table-cell">Updated</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-cloud bg-white">
                   {dashboard.recentPosts.map((post) => (
                     <tr key={post.id} className="hover:bg-paper/50">
-                      <td className="px-4 py-3.5 font-medium text-ink">{post.title}</td>
+                      <td className="break-words px-4 py-3.5 font-medium text-ink [overflow-wrap:anywhere]">{post.title}</td>
                       <td className="px-4 py-3.5"><StatusBadge status={post.status} /></td>
-                      <td className="px-4 py-3.5 text-slate">{post.category || "Uncategorized"}</td>
-                      <td className="px-4 py-3.5 text-slate">{post.updated}</td>
+                      <td className="hidden px-4 py-3.5 text-slate md:table-cell">{post.category || "Uncategorized"}</td>
+                      <td className="hidden whitespace-nowrap px-4 py-3.5 text-slate sm:table-cell">{post.updated}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -232,10 +231,10 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <aside className="space-y-6">
+          <aside className="min-w-0 space-y-6">
             <div>
               <h2 className="mb-3 text-sm font-semibold text-ink">Publishing queue</h2>
-              <div className="divide-y divide-cloud rounded-lg border border-cloud bg-white">
+              <div className="card divide-y divide-cloud">
                 {dashboard.queue.map((item) => (
                   <div key={item.label} className="flex items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2.5">
@@ -257,8 +256,8 @@ export default function DashboardPage() {
                   Live
                 </span>
               </div>
-              <div className="overflow-x-auto rounded-lg border border-cloud bg-ink px-4 py-3">
-                <p className="whitespace-nowrap font-mono text-xs text-white/60">
+              <div className="overflow-x-auto rounded-lg border border-cloud bg-paper px-4 py-3">
+                <p className="whitespace-nowrap font-mono text-xs text-slate">
                   GET {getProjectApiBase(activeProject)}
                 </p>
               </div>

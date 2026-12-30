@@ -1,38 +1,29 @@
+export type BillingInterval = "monthly" | "annual";
+
 export type Plan = {
   name: string;
   audience: string;
-  price: string;
-  period: string;
   description: string;
-  badge?: string;
-  cta: string;
-  featured?: boolean;
-  limits: Array<{ label: string; value: string }>;
   features: string[];
 };
 
-export const plans: Plan[] = [
-  {
-    name: "Pro",
-    audience: "For teams and higher traffic",
-    price: "$20",
-    period: "per month",
-    description: "Scale content delivery with higher limits and team-ready workflows later.",
-    cta: "Talk to us",
-    featured: true,
-    limits: [
-      { label: "Projects", value: "25" },
-      { label: "Posts", value: "10,000" },
-      { label: "API requests", value: "500,000/mo" },
-      { label: "Image storage", value: "100 GB" }
-    ],
-    features: ["Multiple projects and API keys", "Higher API limits", "Advanced usage history", "Team controls later"]
-  }
-];
+/** Keep in step with `planLimits` in server/src/billing/plans.ts. */
+export const freePlan: Plan = {
+  name: "Free",
+  audience: "For trying it out",
+  description: "Everything you need to publish a first blog and connect it to your app.",
+  features: ["1 project", "25 posts", "1,000 API requests per month", "250 MB image storage"]
+};
 
-export const usageMeters = [
-  { label: "Projects", used: 1, limit: 1, detail: "Free plan allows one project." },
-  { label: "Posts", used: 0, limit: 25, detail: "Drafts and published posts count together." },
-  { label: "API requests", used: 0, limit: 1000, detail: "Monthly public API requests." },
-  { label: "Image storage", used: 0, limit: 250, detail: "Cloudinary-backed media allowance in MB." }
-];
+export const proPlan: Plan = {
+  name: "Pro",
+  audience: "For teams and higher traffic",
+  description: "Room for more projects, more posts and real production traffic.",
+  features: ["25 projects", "10,000 posts", "500,000 API requests per month", "100 GB image storage"]
+};
+
+/** Keep in step with `proPricing` in server/src/billing/plans.ts. */
+export const proPrices: Record<BillingInterval, { price: string; period: string; note: string }> = {
+  monthly: { price: "$30", period: "per month", note: "Billed monthly. Cancel anytime." },
+  annual: { price: "$300", period: "per year", note: "Works out at $25 per month, two months free." }
+};

@@ -1,9 +1,11 @@
 "use client";
 
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, FormEvent } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { API_URL } from "@/lib/api";
+import { readNextParam, safeNextPath } from "@/lib/next-path";
 
 function slugify(value: string) {
   return value
@@ -36,7 +38,7 @@ export default function OnboardingPage() {
         if (projectsRes.ok) {
           const data = await projectsRes.json();
           if (Array.isArray(data.projects) && data.projects.length > 0) {
-            router.replace("/dashboard");
+            router.replace(safeNextPath(readNextParam()) as Route);
             return;
           }
         }
@@ -75,7 +77,7 @@ export default function OnboardingPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(safeNextPath(readNextParam()) as Route);
     } catch {
       setError("Unable to reach the backend.");
     } finally {
@@ -94,7 +96,7 @@ export default function OnboardingPage() {
       <div className="flex flex-1 items-center justify-center py-12">
         <div className="w-full max-w-md">
           <p className="text-sm font-medium text-slate">Step 1 of 1</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold text-ink">Create your first project</h1>
+          <h1 className="mt-2 text-3xl font-semibold text-ink">Create your first project</h1>
           <p className="mt-3 text-sm leading-6 text-slate">
             Projects hold your posts, media, and API keys. You can create more later.
           </p>
@@ -103,7 +105,7 @@ export default function OnboardingPage() {
             <label className="block space-y-2">
               <span className="text-sm font-medium text-ink">Project name</span>
               <input
-                className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                className="input"
                 type="text"
                 placeholder="My blog"
                 value={name}
@@ -118,7 +120,7 @@ export default function OnboardingPage() {
             <label className="block space-y-2">
               <span className="text-sm font-medium text-ink">Slug</span>
               <input
-                className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+                className="input"
                 type="text"
                 placeholder="my-blog"
                 value={slug}
@@ -135,12 +137,12 @@ export default function OnboardingPage() {
             </label>
 
             {error ? (
-              <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p>
+              <p className="alert alert-error">{error}</p>
             ) : null}
 
             <button
               type="submit"
-              className="h-11 w-full rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-[#1b2029] disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn btn-primary w-full"
               disabled={loading}
             >
               {loading ? "Creating..." : "Create project and go to dashboard"}

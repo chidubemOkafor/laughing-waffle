@@ -15,7 +15,7 @@ export function ProjectSwitcher() {
     <label className="block min-w-0">
       <span className="sr-only">Switch project</span>
       <select
-        className="h-9 max-w-[12rem] rounded-lg border border-cloud bg-white px-2 text-sm font-semibold text-ink outline-none transition focus:border-sky focus:ring-2 focus:ring-[rgba(91,141,239,0.12)] sm:max-w-52"
+        className="input input-sm max-w-52 truncate font-semibold"
         value={activeProjectId}
         disabled={loading}
         onChange={(event) => setActiveProjectId(event.target.value)}

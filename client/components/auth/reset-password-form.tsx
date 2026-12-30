@@ -55,12 +55,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (!token) {
     return (
       <div className="space-y-4">
-        <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">
+        <p className="alert alert-error">
           This reset link is missing a token. Request a new password reset email.
         </p>
         <Link
           href="/forgot-password"
-          className="block h-11 rounded-lg bg-ink px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#1b2029]"
+          className="btn btn-primary w-full"
         >
           Request new link
         </Link>
@@ -73,7 +73,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink">New password</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="password"
           name="password"
           placeholder="Create a new password"
@@ -86,7 +86,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink">Confirm password</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="password"
           name="confirmPassword"
           placeholder="Confirm new password"
@@ -96,12 +96,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
         />
       </label>
 
-      {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
-      {success ? <p className="rounded-lg bg-[rgba(52,168,122,0.12)] px-3 py-2 text-sm text-[#217250]">{success}</p> : null}
+      {error ? <p className="alert alert-error">{error}</p> : null}
+      {success ? <p className="alert alert-success">{success}</p> : null}
 
       <button
         type="submit"
-        className="h-11 w-full rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-[#1b2029] disabled:cursor-not-allowed disabled:opacity-70"
+        className="btn btn-primary w-full"
         disabled={loading || Boolean(success)}
       >
         {loading ? "Resetting password..." : "Reset password"}

@@ -66,13 +66,13 @@ const TOKEN =
   /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")(?=\s*:)|("(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|await|async|return|export|default|function|import|from|new|true|false|null)\b|\b(\d+(?:\.\d+)?)\b|(<\/?[A-Z][A-Za-z]*|\/>)|(^curl\b|\s-H\b)/gm;
 
 const TOKEN_CLASSES = [
-  "italic text-white/35",
-  "text-[#9dbcff]",
-  "text-[#ffd08a]",
-  "text-[#ff8f7f]",
-  "text-[#5fd8c9]",
-  "text-[#5fd8c9]",
-  "text-[#ff8f7f]"
+  "italic text-slate",
+  "text-brand-dark",
+  "text-[#9a5b00]",
+  "text-[#7c3aed]",
+  "text-[#127b72]",
+  "text-[#127b72]",
+  "text-[#7c3aed]"
 ];
 
 function highlight(code: string): ReactNode[] {
@@ -121,17 +121,13 @@ export function CodeShowcase() {
 
   return (
     <div className="relative">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-px rounded-[26px] bg-[linear-gradient(140deg,rgba(255,107,90,0.55),rgba(244,183,64,0.15)_35%,rgba(91,141,239,0.1)_65%,rgba(35,184,169,0.45))] opacity-70"
-      />
-      <div className="relative overflow-hidden rounded-[25px] bg-[#0c0d12]">
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-3 py-2.5 sm:px-4">
+      <div className="card overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-cloud px-3 py-2.5 sm:px-4">
           <div className="flex items-center gap-3">
             <div className="hidden gap-1.5 sm:flex" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+              <span className="h-2.5 w-2.5 rounded-full bg-cloud" />
+              <span className="h-2.5 w-2.5 rounded-full bg-cloud" />
+              <span className="h-2.5 w-2.5 rounded-full bg-cloud" />
             </div>
             <div role="tablist" aria-label="Code examples" className="flex gap-1" onKeyDown={onKeyDown}>
               {samples.map((item, index) => (
@@ -149,7 +145,7 @@ export function CodeShowcase() {
                   onClick={() => setActive(index)}
                   className={[
                     "rounded-full px-3 py-1.5 font-mono text-xs font-medium transition",
-                    index === active ? "bg-white/[0.09] text-white" : "text-white/45 hover:text-white/80"
+                    index === active ? "bg-brand-soft text-brand-dark" : "text-slate hover:text-ink"
                   ].join(" ")}
                 >
                   {item.label}
@@ -160,7 +156,7 @@ export function CodeShowcase() {
           <button
             type="button"
             onClick={copy}
-            className="rounded-full border border-white/10 px-3 py-1.5 font-mono text-[11px] font-medium text-white/60 transition hover:border-white/25 hover:text-white"
+            className="rounded-full border border-cloud px-3 py-1.5 font-mono text-[11px] font-medium text-slate transition hover:text-ink"
           >
             {copied ? "Copied ✓" : "Copy"}
           </button>
@@ -172,23 +168,23 @@ export function CodeShowcase() {
           aria-labelledby={`${baseId}-tab-${sample.id}`}
           className="relative"
         >
-          <p className="px-5 pt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-white/30">{sample.file}</p>
-          <pre className="overflow-x-auto px-5 pb-5 pt-3 font-mono text-[12.5px] leading-6 text-white/80 sm:text-[13px]">
+          <p className="px-5 pt-4 font-mono text-[11px] text-slate">{sample.file}</p>
+          <pre className="overflow-x-auto px-5 pb-5 pt-3 font-mono text-[12.5px] leading-6 text-ink sm:text-[13px]">
             <code key={sample.id} className="animate-code-in block">
               {highlight(sample.code)}
             </code>
           </pre>
         </div>
 
-        <div className="border-t border-white/[0.07] bg-white/[0.015]">
+        <div className="border-t border-cloud bg-paper">
           <div className="flex items-center gap-2.5 px-5 pt-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#5fd8c9]">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal shadow-[0_0_8px_#23b8a9]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#127b72]">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal" />
               200 OK
             </span>
-            <span className="font-mono text-[11px] text-white/35">application/json</span>
+            <span className="font-mono text-[11px] text-slate">application/json</span>
           </div>
-          <pre className="max-h-[300px] overflow-auto px-5 pb-5 pt-3 font-mono text-[12px] leading-[1.7] text-white/70">
+          <pre className="max-h-[300px] overflow-auto px-5 pb-5 pt-3 font-mono text-[12px] leading-[1.7] text-slate">
             <code>{highlight(response)}</code>
           </pre>
         </div>

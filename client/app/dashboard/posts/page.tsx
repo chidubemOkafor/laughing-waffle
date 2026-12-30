@@ -41,11 +41,11 @@ function StatusBadge({ status }: { status: string }) {
     Published: "bg-[rgba(35,184,169,0.12)] text-[#127b72]",
     Review: "bg-[rgba(244,183,64,0.16)] text-[#875f08]",
     Draft: "bg-cloud text-slate",
-    Scheduled: "bg-[rgba(91,141,239,0.14)] text-[#315fa7]"
+    Scheduled: "bg-[rgba(37,99,235,0.10)] text-[#1d4ed8]"
   };
 
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status] ?? "bg-paper text-slate"}`}>
+    <span className={`inline-flex justify-self-start rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status] ?? "bg-paper text-slate"}`}>
       {status}
     </span>
   );
@@ -144,17 +144,17 @@ export default function PostsPage() {
           </div>
           <Link
             href="/dashboard/posts/new"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49]"
+            className="btn btn-primary"
           >
             Create post
           </Link>
         </div>
 
-        <section className="grid min-w-0 gap-3 rounded-lg border border-cloud bg-white p-3 shadow-sm md:grid-cols-[minmax(0,1fr)_180px]">
+        <section className="grid min-w-0 gap-3 card p-3 md:grid-cols-[minmax(0,1fr)_180px]">
           <label className="block">
             <span className="sr-only">Search posts</span>
             <input
-              className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+              className="input"
               placeholder="Search by title, slug, excerpt, or category..."
               type="search"
               value={search}
@@ -164,7 +164,7 @@ export default function PostsPage() {
           <label className="block">
             <span className="sr-only">Filter status</span>
             <select
-              className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm font-semibold text-ink outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+              className="input font-semibold"
               value={status}
               onChange={(event) => setStatus(event.target.value as PostFilter)}
             >
@@ -177,10 +177,10 @@ export default function PostsPage() {
           </label>
         </section>
 
-        {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+        {error ? <p className="alert alert-error">{error}</p> : null}
 
-        <section className="rounded-lg border border-cloud bg-white shadow-sm">
-          <div className="grid grid-cols-[minmax(0,1fr)_120px_120px_180px] gap-4 border-b border-cloud px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate max-lg:hidden">
+        <section className="card">
+          <div className="grid grid-cols-[minmax(0,1fr)_120px_120px_180px] gap-4 border-b border-cloud px-4 py-3 text-xs font-medium text-slate max-lg:hidden">
             <span>Title</span>
             <span>Status</span>
             <span>Updated</span>
@@ -203,8 +203,8 @@ export default function PostsPage() {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="font-medium text-ink">{post.title}</p>
-                    <p className="mt-1 text-sm text-slate">
+                    <p className="font-medium text-ink [overflow-wrap:anywhere]">{post.title}</p>
+                    <p className="mt-1 text-sm text-slate [overflow-wrap:anywhere]">
                       {post.category || "Uncategorized"} · {post.readTimeMinutes} min read · {post.authors[0]?.name || "No author"} · /{post.slug}
                     </p>
                   </div>
@@ -214,19 +214,19 @@ export default function PostsPage() {
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href={`/dashboard/posts/${post.id}` as Route}
-                    className="inline-flex h-9 items-center rounded-lg border border-cloud px-3 text-sm font-semibold text-ink transition hover:border-slate/40"
+                    className="btn btn-secondary btn-sm"
                   >
                     Preview
                   </Link>
                   <Link
                     href={`/dashboard/posts/${post.id}/edit` as Route}
-                    className="inline-flex h-9 items-center rounded-lg border border-cloud px-3 text-sm font-semibold text-ink transition hover:border-slate/40"
+                    className="btn btn-secondary btn-sm"
                   >
                     Edit
                   </Link>
                   <button
                     type="button"
-                    className="h-9 rounded-lg border border-[rgba(255,107,90,0.28)] px-3 text-sm font-semibold text-[#b83628] transition hover:bg-[rgba(255,107,90,0.08)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="btn btn-danger-outline btn-sm"
                     disabled={deletingId === post.id}
                     onClick={() => setPendingDeletePost(post)}
                   >
@@ -246,7 +246,7 @@ export default function PostsPage() {
                 </p>
                 <Link
                   href="/dashboard/posts/new"
-                  className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49]"
+                  className="btn btn-primary mt-5"
                 >
                   Create post
                 </Link>
@@ -259,9 +259,9 @@ export default function PostsPage() {
       </div>
 
       {pendingDeletePost ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/45 px-4 py-8 backdrop-blur-sm">
-          <section className="w-full max-w-md rounded-2xl border border-cloud bg-white p-5 shadow-soft">
-            <div className="rounded-full bg-[rgba(255,107,90,0.12)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#b83628]">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate/25 px-4 py-8 backdrop-blur-sm">
+          <section className="w-full max-w-md card p-5">
+            <div className="inline-block rounded-full bg-[rgba(220,38,38,0.08)] px-3 py-1 text-xs font-semibold text-[#b42318]">
               Delete post
             </div>
             <h3 className="mt-4 text-xl font-semibold text-ink">Delete this post?</h3>
@@ -271,7 +271,7 @@ export default function PostsPage() {
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
-                className="h-10 rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40"
+                className="btn btn-secondary"
                 disabled={deletingId === pendingDeletePost.id}
                 onClick={() => setPendingDeletePost(null)}
               >
@@ -279,7 +279,7 @@ export default function PostsPage() {
               </button>
               <button
                 type="button"
-                className="h-10 rounded-lg bg-[#b83628] px-4 text-sm font-semibold text-white transition hover:bg-[#9f2e23] disabled:cursor-not-allowed disabled:opacity-70"
+                className="btn btn-danger"
                 disabled={deletingId === pendingDeletePost.id}
                 onClick={deletePost}
               >

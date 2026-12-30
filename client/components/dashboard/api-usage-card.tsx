@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useProjects } from "@/components/dashboard/project-context";
 import { API_URL } from "@/lib/api";
+import { planChangedEvent } from "@/lib/billing";
 import type { UsageResponse } from "@/lib/usage";
 
 const fallbackApiUsage = { used: 0, limit: 1000 };
@@ -18,6 +19,7 @@ function formatCompactNumber(value: number) {
 export function ApiUsageCard() {
   const { activeProject, projects } = useProjects();
   const [apiUsage, setApiUsage] = useState(fallbackApiUsage);
+  const [plan, setPlan] = useState<UsageResponse["plan"]>("free");
 
   useEffect(() => {
     if (projects.length === 0) {
@@ -41,6 +43,7 @@ export function ApiUsageCard() {
 
         if (!cancelled) {
           setApiUsage(data.usage.apiRequests);
+          setPlan(data.plan);
         }
       } catch {
         if (!cancelled) {
@@ -50,9 +53,11 @@ export function ApiUsageCard() {
     }
 
     loadUsage();
+    window.addEventListener(planChangedEvent, loadUsage);
 
     return () => {
       cancelled = true;
+      window.removeEventListener(planChangedEvent, loadUsage);
     };
   }, [activeProject.id, projects.length]);
 
@@ -61,28 +66,28 @@ export function ApiUsageCard() {
   return (
     <Link
       href="/dashboard/billing"
-      className="mx-3 mb-4 block rounded-2xl border border-cloud bg-ink p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(16,19,24,0.18)]"
+      className="mx-3 mb-4 block rounded-2xl border border-cloud bg-paper p-4 transition hover:border-slate/30"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/50">API usage</p>
-          <p className="mt-2 text-xl font-black">
+          <p className="text-xs font-medium text-slate">API usage</p>
+          <p className="mt-1 text-lg font-semibold text-ink">
             {formatCompactNumber(apiUsage.used)}
-            <span className="text-sm font-semibold text-white/50"> / {formatCompactNumber(apiUsage.limit)}</span>
+            <span className="text-sm font-normal text-slate"> / {formatCompactNumber(apiUsage.limit)}</span>
           </p>
         </div>
-        <span className="rounded-full bg-[rgba(35,184,169,0.18)] px-2.5 py-1 text-xs font-bold text-[#8df4e9]">
-          Free
+        <span className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold capitalize text-brand-dark">
+          {plan}
         </span>
       </div>
 
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15">
-        <div className="h-full rounded-full bg-coral transition-all" style={{ width: `${percentage}%` }} />
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-cloud">
+        <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${percentage}%` }} />
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 text-xs">
-        <span className="text-white/55">{percentage}% used this month</span>
-        <span className="font-bold text-white">Upgrade</span>
+        <span className="text-slate">{percentage}% used this month</span>
+        <span className="font-semibold text-brand">{plan === "pro" ? "Manage" : "Upgrade"}</span>
       </div>
     </Link>
   );

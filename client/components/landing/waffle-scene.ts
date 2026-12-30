@@ -107,7 +107,7 @@ function makeGlowTexture() {
   return texture;
 }
 
-/** Soft additive point sprites; size is in world units. */
+/** Soft point sprites, normally blended because the page behind is light; size is in world units. */
 function makePointsMaterial() {
   return new THREE.ShaderMaterial({
     uniforms: { uScale: { value: 400 } },
@@ -140,7 +140,7 @@ function makePointsMaterial() {
     `,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.NormalBlending
   });
 }
 
@@ -183,7 +183,7 @@ function makeDustMaterial() {
     `,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.NormalBlending
   });
 }
 
@@ -390,9 +390,9 @@ export function createWaffleScene(container: HTMLElement, options: WaffleSceneOp
     map: glowTexture,
     color: new THREE.Color("#f39a3c"),
     transparent: true,
-    opacity: 0.32,
+    opacity: 0.18,
     depthWrite: false,
-    blending: THREE.AdditiveBlending
+    blending: THREE.NormalBlending
   });
   const aura = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), auraMaterial);
   aura.rotation.x = -Math.PI / 2;
@@ -521,7 +521,7 @@ export function createWaffleScene(container: HTMLElement, options: WaffleSceneOp
           transparent: true,
           opacity: 0.9,
           depthWrite: false,
-          blending: THREE.AdditiveBlending
+          blending: THREE.NormalBlending
         })
       );
       glow.scale.setScalar(1.5);

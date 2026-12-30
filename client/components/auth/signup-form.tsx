@@ -1,9 +1,11 @@
 "use client";
 
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import posthog from "posthog-js";
 import { API_URL } from "@/lib/api";
+import { readNextParam, withNext } from "@/lib/next-path";
 
 export function SignupForm() {
   const router = useRouter();
@@ -76,7 +78,7 @@ export function SignupForm() {
 
       posthog.capture("signed_up");
 
-      router.push("/onboarding");
+      router.push(withNext("/onboarding", readNextParam()) as Route);
       router.refresh();
     } catch {
       setError("Unable to reach the backend. Make sure the server is running on port 4000.");
@@ -123,7 +125,7 @@ export function SignupForm() {
         <label className="block space-y-2">
           <span className="text-sm font-medium text-ink">Verification code</span>
           <input
-            className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+            className="input"
             type="text"
             name="code"
             placeholder="123456"
@@ -134,12 +136,12 @@ export function SignupForm() {
           />
         </label>
 
-        {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
-        {notice ? <p className="rounded-lg bg-[rgba(35,184,169,0.12)] px-3 py-2 text-sm text-[#127b72]">{notice}</p> : null}
+        {error ? <p className="alert alert-error">{error}</p> : null}
+        {notice ? <p className="alert alert-success">{notice}</p> : null}
 
         <button
           type="submit"
-          className="h-11 w-full rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49] disabled:cursor-not-allowed disabled:opacity-70"
+          className="btn btn-primary w-full"
           disabled={loading}
         >
           {loading ? "Verifying..." : "Verify email"}
@@ -147,7 +149,7 @@ export function SignupForm() {
 
         <button
           type="button"
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40 disabled:cursor-not-allowed disabled:opacity-70"
+          className="btn btn-secondary w-full"
           disabled={loading || resending}
           onClick={handleResendCode}
         >
@@ -162,7 +164,7 @@ export function SignupForm() {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink">Name</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="text"
           name="name"
           placeholder="Your name"
@@ -174,7 +176,7 @@ export function SignupForm() {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink">Email</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="email"
           name="email"
           placeholder="you@example.com"
@@ -186,7 +188,7 @@ export function SignupForm() {
       <label className="block space-y-2">
         <span className="text-sm font-medium text-ink">Password</span>
         <input
-          className="h-11 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+          className="input"
           type="password"
           name="password"
           placeholder="Create a password"
@@ -196,11 +198,11 @@ export function SignupForm() {
         />
       </label>
 
-      {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+      {error ? <p className="alert alert-error">{error}</p> : null}
 
       <button
         type="submit"
-        className="h-11 w-full rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49] disabled:cursor-not-allowed disabled:opacity-70"
+        className="btn btn-primary w-full"
         disabled={loading}
       >
         {loading ? "Creating account..." : "Create account"}

@@ -81,12 +81,12 @@ export function CreateProjectForm() {
         <p className="mt-2 text-sm text-slate">Use projects to separate blogs, docs, client sites, or brands.</p>
       </section>
 
-      <section className="rounded-lg border border-cloud bg-white p-4 shadow-sm">
+      <section className="card p-4">
         <div className="space-y-4">
           <label className="block space-y-2">
             <span className="text-sm font-medium text-ink">Project name</span>
             <input
-              className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+              className="input"
               name="name"
               placeholder="Company blog"
               type="text"
@@ -101,7 +101,7 @@ export function CreateProjectForm() {
           <label className="block space-y-2">
             <span className="text-sm font-medium text-ink">Slug</span>
             <input
-              className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+              className="input"
               name="slug"
               placeholder="company-blog"
               type="text"
@@ -121,7 +121,7 @@ export function CreateProjectForm() {
           <label className="block space-y-2">
             <span className="text-sm font-medium text-ink">Description</span>
             <textarea
-              className="min-h-24 w-full resize-y rounded-lg border border-cloud bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+              className="input h-auto py-2 min-h-24 resize-y"
               name="description"
               placeholder="What this project is used for."
               maxLength={280}
@@ -131,7 +131,7 @@ export function CreateProjectForm() {
           <label className="block space-y-2">
             <span className="text-sm font-medium text-ink">Environment</span>
             <select
-              className="h-10 w-full rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+              className="input"
               name="environment"
               defaultValue="production"
             >
@@ -142,18 +142,18 @@ export function CreateProjectForm() {
         </div>
       </section>
 
-      {error ? <p className="rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p> : null}
+      {error ? <p className="alert alert-error">{error}</p> : null}
 
       <div className="flex justify-end gap-2">
         <Link
           href="/dashboard/settings"
-          className="inline-flex h-10 items-center rounded-lg border border-cloud bg-white px-4 text-sm font-semibold text-ink transition hover:border-slate/40"
+          className="btn btn-secondary"
         >
           Cancel
         </Link>
         <button
           type="submit"
-          className="h-10 rounded-lg bg-coral px-4 text-sm font-semibold text-white transition hover:bg-[#ef5a49] disabled:cursor-not-allowed disabled:opacity-70"
+          className="btn btn-primary"
           disabled={loading}
         >
           {loading ? "Creating..." : "Create project"}

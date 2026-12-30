@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { API_URL } from "@/lib/api";
+import { withNext } from "@/lib/next-path";
 import type { Project } from "@/lib/project-types";
 import { currentProject } from "@/lib/projects";
 
@@ -117,7 +118,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
   }
 
   if (projects.length === 0) {
-    router.replace("/onboarding" as Route);
+    router.replace(withNext("/onboarding", window.location.pathname + window.location.search) as Route);
     return null;
   }
 

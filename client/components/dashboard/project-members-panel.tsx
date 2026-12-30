@@ -102,7 +102,7 @@ export function ProjectMembersPanel() {
   }
 
   return (
-    <section className="rounded-lg border border-cloud bg-white shadow-sm">
+    <section className="card">
       <div className="border-b border-cloud px-4 py-3">
         <h3 className="text-base font-semibold text-ink">Members</h3>
         <p className="mt-0.5 text-sm text-slate">People with access to {activeProject.name}.</p>
@@ -117,12 +117,12 @@ export function ProjectMembersPanel() {
           ) : (
             members.map((member) => (
               <li key={member.id} className="flex items-center justify-between gap-4 px-4 py-3">
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-medium text-ink">{member.name}</p>
-                  <p className="text-xs text-slate">{member.email}</p>
+                  <p className="break-words text-xs text-slate">{member.email}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="rounded-full bg-[rgba(91,141,239,0.12)] px-2 py-0.5 text-xs font-semibold text-[#2c5eb5]">
+                  <span className="rounded-full bg-[rgba(37,99,235,0.10)] px-2 py-0.5 text-xs font-semibold text-[#1d4ed8]">
                     {member.role}
                   </span>
                   {isOwner ? (
@@ -145,9 +145,9 @@ export function ProjectMembersPanel() {
       {isOwner ? (
         <div className="border-t border-cloud px-4 py-4">
           <p className="mb-3 text-sm font-medium text-ink">Add a member</p>
-          <form className="flex gap-2" onSubmit={handleAdd}>
+          <form className="flex flex-col gap-2 sm:flex-row" onSubmit={handleAdd}>
             <input
-              className="h-9 flex-1 rounded-lg border border-cloud bg-white px-3 text-sm outline-none transition placeholder:text-slate/60 focus:border-sky focus:ring-4 focus:ring-[rgba(91,141,239,0.12)]"
+              className="input sm:flex-1"
               type="email"
               placeholder="colleague@example.com"
               value={email}
@@ -156,7 +156,7 @@ export function ProjectMembersPanel() {
             />
             <button
               type="submit"
-              className="h-9 rounded-lg bg-ink px-4 text-sm font-semibold text-white transition hover:bg-[#1b2029] disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn btn-primary h-11"
               disabled={adding}
             >
               {adding ? "Adding..." : "Add"}
@@ -164,10 +164,10 @@ export function ProjectMembersPanel() {
           </form>
           <p className="mt-2 text-xs text-slate">Only registered users can be added.</p>
           {error ? (
-            <p className="mt-2 rounded-lg bg-[rgba(255,107,90,0.12)] px-3 py-2 text-sm text-[#b83628]">{error}</p>
+            <p className="mt-2 alert alert-error">{error}</p>
           ) : null}
           {notice ? (
-            <p className="mt-2 rounded-lg bg-[rgba(35,184,169,0.12)] px-3 py-2 text-sm text-[#127b72]">{notice}</p>
+            <p className="mt-2 alert alert-success">{notice}</p>
           ) : null}
         </div>
       ) : null}

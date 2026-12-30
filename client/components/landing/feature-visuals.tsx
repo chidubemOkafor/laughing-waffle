@@ -14,16 +14,16 @@ export function WriteVisual() {
             key={item}
             className={[
               "grid h-6 min-w-6 place-items-center rounded-md px-1.5 font-mono text-[10px] font-semibold",
-              index === 1 ? "bg-ink text-white" : "bg-white text-slate"
+              index === 1 ? "bg-brand text-white" : "bg-white text-slate"
             ].join(" ")}
           >
             {item}
           </span>
         ))}
       </div>
-      <p className="mt-4 font-display text-xl font-bold tracking-tight text-ink">
+      <p className="mt-4 text-xl font-bold tracking-tight text-ink">
         Launch notes — December
-        <span className="animate-caret ml-0.5 inline-block h-5 w-[2px] translate-y-0.5 bg-coral" />
+        <span className="animate-caret ml-0.5 inline-block h-5 w-[2px] translate-y-0.5 bg-brand" />
       </p>
       <div className="mt-3 space-y-2">
         <div className="h-1.5 w-[94%] rounded-full bg-cloud" />
@@ -32,7 +32,7 @@ export function WriteVisual() {
       </div>
       <div className="mt-4 flex gap-1.5">
         {["product", "updates"].map((tag) => (
-          <span key={tag} className="rounded-full bg-coral/10 px-2.5 py-1 text-[11px] font-semibold text-coral">
+          <span key={tag} className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-dark">
             #{tag}
           </span>
         ))}
@@ -53,12 +53,12 @@ export function PublishVisual() {
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cloud">
             <div className="h-full w-full rounded-full bg-teal" />
           </div>
-          <p className="mt-1.5 text-[11px] font-semibold text-teal">Uploaded to Cloudinary</p>
+          <p className="mt-1.5 text-[11px] font-semibold text-[#127b72]">Uploaded to Cloudinary</p>
         </div>
       </div>
       <div className="mt-4 grid grid-cols-2 rounded-xl border border-cloud bg-white p-1 text-xs font-bold">
         <span className="rounded-lg py-2 text-center text-slate">Draft</span>
-        <span className="flex items-center justify-center gap-1.5 rounded-lg bg-teal py-2 text-white shadow-[0_6px_16px_-6px_rgba(35,184,169,0.9)]">
+        <span className="flex items-center justify-center gap-1.5 rounded-lg bg-brand py-2 text-white">
           <span className="h-1.5 w-1.5 rounded-full bg-white" />
           Published
         </span>
@@ -69,21 +69,21 @@ export function PublishVisual() {
 
 export function FetchVisual() {
   return (
-    <div className="rounded-2xl bg-ink p-4 font-mono text-[11.5px] leading-6 text-white/70">
+    <div className="rounded-2xl border border-cloud bg-paper p-4 font-mono text-[11.5px] leading-6 text-slate">
       <p>
-        <span className="text-[#5fd8c9]">GET</span> /v1/projects/blog/posts
+        <span className="text-[#127b72]">GET</span> /v1/projects/blog/posts
       </p>
-      <p className="text-white/40">
-        ← <span className="text-[#5fd8c9]">200 OK</span> · application/json
+      <p className="text-slate">
+        ← <span className="text-[#127b72]">200 OK</span> · application/json
       </p>
-      <div className="mt-2 rounded-lg bg-white/[0.04] px-3 py-2">
+      <div className="mt-2 rounded-lg border border-cloud bg-white px-3 py-2">
         <p>
           {"{ "}
-          <span className="text-[#9dbcff]">&quot;data&quot;</span>: [{"{"}
+          <span className="text-brand-dark">&quot;data&quot;</span>: [{"{"}
         </p>
         <p className="pl-4">
-          <span className="text-[#9dbcff]">&quot;title&quot;</span>:{" "}
-          <span className="text-[#ffd08a]">&quot;Launch notes…&quot;</span>
+          <span className="text-brand-dark">&quot;title&quot;</span>:{" "}
+          <span className="text-[#9a5b00]">&quot;Launch notes…&quot;</span>
         </p>
         <p>{"}] }"}</p>
       </div>
@@ -95,16 +95,16 @@ export function FetchVisual() {
 
 export function EditorVisual() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-cloud bg-white shadow-[0_30px_60px_-30px_rgba(16,19,24,0.35)]">
+    <div className="overflow-hidden rounded-2xl border border-cloud bg-white shadow-soft">
       <div className="flex items-center justify-between border-b border-cloud px-4 py-2.5">
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-coral/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-brand/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-teal/70" />
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-lg border border-cloud px-2.5 py-1 text-[11px] font-semibold text-slate">Save draft</span>
-          <span className="rounded-lg bg-coral px-2.5 py-1 text-[11px] font-bold text-white">Publish</span>
+          <span className="rounded-lg bg-brand px-2.5 py-1 text-[11px] font-bold text-white">Publish</span>
         </div>
       </div>
 
@@ -116,14 +116,14 @@ export function EditorVisual() {
                 key={item}
                 className={[
                   "grid h-6 min-w-6 place-items-center rounded-md px-1.5 font-mono text-[10px] font-semibold",
-                  index === 1 ? "bg-ink text-white" : "bg-paper text-slate"
+                  index === 1 ? "bg-brand text-white" : "bg-paper text-slate"
                 ].join(" ")}
               >
                 {item}
               </span>
             ))}
           </div>
-          <p className="mt-5 font-display text-2xl font-black tracking-tight text-ink sm:text-[28px]">
+          <p className="mt-5 text-2xl font-semibold tracking-tight text-ink sm:text-[28px]">
             Launch notes — December
           </p>
           <p className="mt-2 text-sm leading-6 text-slate">
@@ -132,11 +132,11 @@ export function EditorVisual() {
           <p className="mt-5 text-sm font-bold text-ink">What shipped</p>
           <ul className="mt-2 space-y-1.5 text-sm text-slate">
             <li className="flex gap-2">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" />
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
               Read and write keys, scoped per project
             </li>
             <li className="flex gap-2">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" />
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
               Tag filters on the posts endpoint
             </li>
           </ul>
@@ -150,34 +150,34 @@ export function EditorVisual() {
 
         <aside className="space-y-4 border-t border-cloud bg-paper/60 p-4 sm:border-l sm:border-t-0">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate">Status</p>
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-teal/15 px-2.5 py-1 text-[11px] font-bold text-teal">
+            <p className="text-[11px] font-medium text-slate">Status</p>
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-teal/15 px-2.5 py-1 text-[11px] font-bold text-[#127b72]">
               <span className="h-1.5 w-1.5 rounded-full bg-teal" />
               Published
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate">Slug</p>
+            <p className="text-[11px] font-medium text-slate">Slug</p>
             <p className="mt-1.5 truncate rounded-lg border border-cloud bg-white px-2 py-1.5 font-mono text-[11px] text-ink">
               launch-notes-december
             </p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate">Category</p>
+            <p className="text-[11px] font-medium text-slate">Category</p>
             <p className="mt-1.5 text-xs font-semibold text-ink">Product</p>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate">Tags</p>
+            <p className="text-[11px] font-medium text-slate">Tags</p>
             <div className="mt-1.5 flex flex-wrap gap-1">
               {["product", "updates"].map((tag) => (
-                <span key={tag} className="rounded-full bg-coral/10 px-2 py-0.5 text-[10px] font-semibold text-coral">
+                <span key={tag} className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand-dark">
                   {tag}
                 </span>
               ))}
             </div>
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate">Author</p>
+            <p className="text-[11px] font-medium text-slate">Author</p>
             <div className="mt-1.5 flex items-center gap-2">
               <span className="grid h-6 w-6 place-items-center rounded-full bg-[linear-gradient(135deg,#f4b740,#ff6b5a)] text-[10px] font-bold text-white">
                 A
@@ -193,8 +193,8 @@ export function EditorVisual() {
 
 export function KeysVisual() {
   const keys = [
-    { name: "Frontend", prefix: "lw_live_8f2k…", scope: "content:read", tone: "bg-teal/15 text-teal" },
-    { name: "Automation", prefix: "lw_live_q93m…", scope: "content:write", tone: "bg-coral/10 text-coral" }
+    { name: "Frontend", prefix: "lw_live_8f2k…", scope: "content:read", tone: "bg-teal/15 text-[#127b72]" },
+    { name: "Automation", prefix: "lw_live_q93m…", scope: "content:write", tone: "bg-brand-soft text-brand-dark" }
   ];
   return (
     <div className="space-y-2">
@@ -218,7 +218,7 @@ export function KeysVisual() {
 
 export function ProjectsVisual() {
   const projects = [
-    { slug: "blog", dot: "bg-coral", posts: "48 posts" },
+    { slug: "blog", dot: "bg-brand", posts: "48 posts" },
     { slug: "changelog", dot: "bg-teal", posts: "112 posts" },
     { slug: "client-site", dot: "bg-sky", posts: "9 posts" }
   ];
@@ -245,7 +245,7 @@ export function ImagesVisual() {
     "bg-[linear-gradient(135deg,#5b8def,#23b8a9)]",
     "bg-[linear-gradient(135deg,#ff6b5a,#f4b740)]",
     "bg-[linear-gradient(135deg,#23b8a9,#ffd98c)]",
-    "bg-[linear-gradient(135deg,#101318,#5b8def)]"
+    "bg-[linear-gradient(135deg,#1d4ed8,#93b4f8)]"
   ];
   return (
     <div className="grid grid-cols-3 gap-2">
@@ -270,7 +270,7 @@ export function PayloadVisual() {
           key={field}
           className={[
             "rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-medium",
-            index % 4 === 1 ? "border-sky/30 bg-sky/10 text-sky" : "border-cloud bg-paper/70 text-ink"
+            index % 4 === 1 ? "border-brand/20 bg-brand-soft text-brand-dark" : "border-cloud bg-paper/70 text-ink"
           ].join(" ")}
         >
           {field}
@@ -282,9 +282,9 @@ export function PayloadVisual() {
 
 export function UsageVisual() {
   const meters = [
-    { label: "API requests", value: "312k / 500k", pct: 62, color: "bg-coral" },
-    { label: "Posts", value: "4.1k / 10k", pct: 41, color: "bg-amber" },
-    { label: "Image storage", value: "18 / 100 GB", pct: 18, color: "bg-teal" }
+    { label: "API requests", value: "312k / 500k", pct: 62, color: "bg-brand" },
+    { label: "Posts", value: "4.1k / 10k", pct: 41, color: "bg-brand/60" },
+    { label: "Image storage", value: "18 / 100 GB", pct: 18, color: "bg-brand/35" }
   ];
   return (
     <div className="space-y-3.5">
