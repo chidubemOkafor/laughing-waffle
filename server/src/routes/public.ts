@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import multer from "multer";
 import { z } from "zod";
+import { getLimitError, isApiLimitExceeded, pausedProjectMessage } from "../billing/limits.js";
 import { prisma } from "../db.js";
 import { uploadToCloudinary } from "../utils/cloudinary.js";
 import { calculateReadTimeMinutes, serializeAuthors } from "../utils/content.js";
@@ -119,6 +120,18 @@ function trackApiRequest(req: Request, res: Response, apiKey: NonNullable<Awaite
   });
 }
 
+async function rejectBlocked(res: Response, apiKey: { project: { workspaceId: string; pausedAt: Date | null } }) {
+  if (apiKey.project.pausedAt) {
+    res.set("Cache-Control", "no-store");
+    sendError(res, 403, pausedProjectMessage);
+    return true;
+  }
+  if (!(await isApiLimitExceeded(apiKey.project.workspaceId))) return false;
+  res.set("Cache-Control", "no-store");
+  sendError(res, 429, "Monthly API request limit reached. Upgrade to Pro or wait until the 1st of next month (UTC).");
+  return true;
+}
+
 async function getReadOnlyApiKey(req: Request, res: Response) {
   const token = getBearerToken(req.header("authorization"));
 
@@ -141,6 +154,7 @@ async function getReadOnlyApiKey(req: Request, res: Response) {
     return null;
   }
 
+  if (await rejectBlocked(res, apiKey)) return null;
   trackApiRequest(req, res, apiKey);
 
   return apiKey;
@@ -161,6 +175,7 @@ async function getWriteApiKey(req: Request, res: Response) {
     return null;
   }
 
+  if (await rejectBlocked(res, apiKey)) return null;
   trackApiRequest(req, res, apiKey);
 
   const scopes = parseScopes(apiKey.scopesJson);
@@ -309,6 +324,7 @@ publicRouter.post("/v1/projects/:projectSlug/posts", async (req, res) => {
     return sendError(res, 401, "Invalid or missing API key.");
   }
 
+  if (await rejectBlocked(res, apiKey)) return;
   trackApiRequest(req, res, apiKey);
 
   const scopes = parseScopes(apiKey.scopesJson);
@@ -348,6 +364,9 @@ publicRouter.post("/v1/projects/:projectSlug/posts", async (req, res) => {
 
     thumbnailMediaId = media.id;
   }
+
+  const limitError = await getLimitError(apiKey.project.workspaceId, "posts");
+  if (limitError) return sendError(res, 403, limitError);
 
   const post = await prisma.post.create({
     data: {
@@ -398,6 +417,9 @@ publicRouter.post("/v1/projects/:projectSlug/media", upload.single("file"), asyn
 
   const usage = req.body.usage === "thumbnail" ? "thumbnail" : "post-image";
 
+  const limitError = await getLimitError(apiKey.project.workspaceId, "imageStorageBytes", req.file.size);
+  if (limitError) return sendError(res, 403, limitError);
+
   try {
     const uploaded = await uploadToCloudinary(req.file, `laughingwaffle/${apiKey.project.slug}`);
     const media = await prisma.media.create({
@@ -435,6 +457,7 @@ publicRouter.patch("/projects/:projectSlug/posts/:slug", async (req: Request, re
   const apiKey = await getApiKeyForProject(token, String(req.params.projectSlug));
   if (!apiKey) return sendError(res, 401, "Invalid or missing API key.");
 
+  if (await rejectBlocked(res, apiKey)) return;
   trackApiRequest(req, res, apiKey);
 
   const scopes = parseScopes(apiKey.scopesJson);
@@ -505,6 +528,7 @@ publicRouter.delete("/projects/:projectSlug/posts/:slug", async (req: Request, r
   const apiKey = await getApiKeyForProject(token, String(req.params.projectSlug));
   if (!apiKey) return sendError(res, 401, "Invalid or missing API key.");
 
+  if (await rejectBlocked(res, apiKey)) return;
   trackApiRequest(req, res, apiKey);
 
   const scopes = parseScopes(apiKey.scopesJson);

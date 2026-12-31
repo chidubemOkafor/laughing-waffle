@@ -7,6 +7,7 @@ import { getPaystackConfigError, getPlanCode, isValidWebhookSignature, paystack 
 import { chargeCurrency, getChargeAmount, proPricing, type BillingInterval } from "../billing/plans.js";
 import {
   isEntitled,
+  isPaymentOverdue,
   processPayment,
   resolvePlan,
   syncSubscription,
@@ -63,7 +64,9 @@ function serializeSubscription(subscription: Subscription) {
     currentPeriodEnd: subscription.currentPeriodEnd,
     cardBrand: subscription.cardBrand,
     cardLast4: subscription.cardLast4,
-    entitled: isEntitled(subscription)
+    entitled: isEntitled(subscription),
+    paymentDue: isPaymentOverdue(subscription),
+    complimentary: subscription.provider === "manual"
   };
 }
 
@@ -128,7 +131,8 @@ billingRouter.post("/checkout", async (req, res) => {
   if (!requirePaystack(res)) return;
 
   const existing = await prisma.subscription.findUnique({ where: { workspaceId: owner.workspace.id } });
-  if (existing && isEntitled(existing)) {
+  // An overdue customer may pay through a new checkout; sync then retires the failed subscription.
+  if (existing && isEntitled(existing) && !isPaymentOverdue(existing)) {
     return sendError(res, 409, "This workspace already has an active Pro subscription.");
   }
 

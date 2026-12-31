@@ -64,7 +64,7 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       const storedProjectId = typeof window !== "undefined" ? window.localStorage.getItem(activeProjectStorageKey) : null;
       const nextActiveProjectId = data.projects.some((project: Project) => project.id === storedProjectId)
         ? storedProjectId
-        : data.projects[0]?.id ?? "";
+        : (data.projects.find((project: Project) => !project.pausedAt) ?? data.projects[0])?.id ?? "";
 
       setActiveProjectIdState(nextActiveProjectId);
 

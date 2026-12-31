@@ -17,12 +17,27 @@ import {
 
 /** Renewals can settle late; keep Pro on for a few days before downgrading. */
 const GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+const SETTLE_MS = 24 * 60 * 60 * 1000;
 
 export type SubscriptionStatus = "active" | "past_due" | "non_renewing" | "cancelled";
 
 export function isEntitled(subscription: Pick<Subscription, "status" | "currentPeriodEnd">, now = new Date()) {
   const willRenew = subscription.status === "active" || subscription.status === "past_due";
   return subscription.currentPeriodEnd.getTime() + (willRenew ? GRACE_MS : 0) > now.getTime();
+}
+
+export function getGraceEnd(subscription: Pick<Subscription, "currentPeriodEnd">) {
+  return new Date(subscription.currentPeriodEnd.getTime() + GRACE_MS);
+}
+
+/**
+ * Still Pro, but the renewal has not been paid. A renewal that has not been
+ * reported yet gets a day, so paying customers are never held up by a delay.
+ */
+export function isPaymentOverdue(subscription: Pick<Subscription, "status" | "currentPeriodEnd">, now = new Date()) {
+  if (!isEntitled(subscription, now)) return false;
+  if (subscription.status === "past_due") return true;
+  return subscription.status === "active" && subscription.currentPeriodEnd.getTime() + SETTLE_MS < now.getTime();
 }
 
 /** A paid subscription grants Pro; otherwise the plan stored on the workspace applies. */
@@ -88,8 +103,8 @@ export async function syncSubscription(local: Subscription): Promise<Subscriptio
   const status = mapStatus(current.status);
   const isKnown = current.subscription_code === local.subscriptionCode;
 
-  // A just-paid checkout must not be overwritten by an older, ended subscription.
-  if (!isKnown && status !== "active" && status !== "past_due" && local.status === "active") return local;
+  // A just-paid checkout must not be overwritten by an older, ended or unpaid subscription.
+  if (!isKnown && status !== "active" && local.status === "active") return local;
 
   // Only an active subscription's next payment date marks time that was paid for.
   const nextPayment = status === "active" && current.next_payment_date ? new Date(current.next_payment_date) : null;
@@ -128,6 +143,7 @@ export type PaymentOutcome = "success" | "pending" | "failed" | "ignored";
 export async function processPayment(reference: string): Promise<PaymentOutcome> {
   const known = await prisma.billingTransaction.findUnique({ where: { reference } });
   if (known?.status === "success") return "success";
+  if (known?.status === "refunded") return "failed";
 
   const payment = await paystack.verifyTransaction(reference);
 
@@ -172,6 +188,40 @@ export async function processPayment(reference: string): Promise<PaymentOutcome>
   return "success";
 }
 
+/** A full refund of the latest payment ends Pro now and stops future charges. */
+export async function applyFullRefund(reference: string) {
+  const refunded = await prisma.billingTransaction.findUnique({
+    where: { reference },
+    include: { workspace: { include: { subscription: true } } }
+  });
+  if (refunded?.status !== "success") return;
+
+  const latest = await prisma.billingTransaction.findFirst({
+    where: { workspaceId: refunded.workspaceId, status: "success" },
+    orderBy: { paidAt: "desc" }
+  });
+  const local = refunded.workspace.subscription;
+  const endsAccess = local !== null && latest?.reference === reference;
+
+  // Stop the renewal first: if Paystack fails here, nothing is saved and the next run retries.
+  if (endsAccess && local.customerId) {
+    const getInterval = await getWorkspacePlans(local.workspaceId);
+    for (const item of await paystack.listCustomerSubscriptions(local.customerId)) {
+      const isOurs = item.customer.customer_code === local.customerCode && getInterval(item.plan.plan_code) !== null;
+      if (isOurs && (item.status === "active" || item.status === "attention")) {
+        await paystack.disableSubscription(item.subscription_code, item.email_token);
+      }
+    }
+  }
+
+  await prisma.$transaction([
+    prisma.billingTransaction.update({ where: { reference }, data: { status: "refunded" } }),
+    ...(endsAccess
+      ? [prisma.subscription.update({ where: { id: local.id }, data: { status: "cancelled", currentPeriodEnd: new Date() } })]
+      : [])
+  ]);
+}
+
 async function recordPayment(input: {
   payment: PaystackTransaction;
   workspaceId: string;
@@ -211,6 +261,7 @@ async function recordPayment(input: {
 
     const previous = await tx.subscription.findUnique({ where: { workspaceId } });
     const details = {
+      provider: "paystack",
       status: "active",
       interval,
       planCode,
@@ -218,9 +269,16 @@ async function recordPayment(input: {
       customerCode: payment.customer.customer_code,
       cardBrand: payment.authorization?.brand?.trim() || null,
       cardLast4: payment.authorization?.last4 || null,
+      // A new period gets its own emails.
+      reminderSentAt: null,
+      finalReminderSentAt: null,
+      dueSentAt: null,
+      endedSentAt: null,
       currentPeriodEnd:
         previous && previous.currentPeriodEnd > paidThrough ? previous.currentPeriodEnd : paidThrough
     };
+
+    await tx.project.updateMany({ where: { workspaceId, pausedAt: { not: null } }, data: { pausedAt: null } });
 
     return tx.subscription.upsert({
       where: { workspaceId },

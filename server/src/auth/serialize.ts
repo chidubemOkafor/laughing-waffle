@@ -26,6 +26,7 @@ export function serializeProject(project: Project) {
     slug: project.slug,
     description: project.description,
     environment: project.environment,
+    pausedAt: project.pausedAt,
     createdAt: project.createdAt,
     updatedAt: project.updatedAt
   };

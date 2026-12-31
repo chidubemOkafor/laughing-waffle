@@ -132,7 +132,7 @@ export function ProjectSettingsPanel() {
         <div className="mt-4 space-y-3 text-sm leading-6 text-slate">
           <p>Create a project when you are ready to publish or manage content.</p>
           <p>Projects keep posts, media, API keys, and settings separated.</p>
-          <p>Plan limits can later control how many projects a workspace can create.</p>
+          <p>Your plan sets how many projects your workspace can have.</p>
         </div>
         <Link
           href="/dashboard/projects/new"

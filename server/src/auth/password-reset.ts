@@ -1,6 +1,7 @@
 import { config } from "../config.js";
 import { prisma } from "../db.js";
 import { sendEmail } from "../email/send-email.js";
+import { renderEmail } from "../email/template.js";
 import { createToken, hashToken } from "../utils/crypto.js";
 
 export async function createAndSendPasswordReset(user: { id: string; email: string; name: string }) {
@@ -30,7 +31,13 @@ export async function createAndSendPasswordReset(user: { id: string; email: stri
   await sendEmail({
     to: user.email,
     subject: "Reset your LaughingWaffle password",
-    text: `Hi ${user.name}, reset your LaughingWaffle password here: ${resetUrl.toString()} This link expires in ${config.passwordResetTtlMinutes} minutes.`,
-    html: `<p>Hi ${user.name},</p><p>Use the button below to reset your LaughingWaffle password.</p><p><a href="${resetUrl.toString()}">Reset password</a></p><p>This link expires in ${config.passwordResetTtlMinutes} minutes.</p>`
+    ...renderEmail({
+      preview: `This link expires in ${config.passwordResetTtlMinutes} minutes.`,
+      heading: "Reset your password",
+      name: user.name,
+      blocks: [{ type: "text", text: "Use the button below to choose a new password for your LaughingWaffle account." }],
+      button: { label: "Reset password", url: resetUrl.toString() },
+      note: `The link expires in ${config.passwordResetTtlMinutes} minutes. If you did not ask for this, you can ignore this email and your password stays the same.`
+    })
   });
 }

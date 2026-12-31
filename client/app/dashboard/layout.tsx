@@ -6,6 +6,7 @@ import { DashboardHeaderActions } from "@/components/dashboard/dashboard-header-
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { LogoutButton } from "@/components/dashboard/logout-button";
 import { MobileNav } from "@/components/dashboard/mobile-nav";
+import { PausedProjectBanner } from "@/components/dashboard/paused-project-banner";
 import { ProjectProvider } from "@/components/dashboard/project-context";
 import { ProjectSwitcher } from "@/components/dashboard/project-switcher";
 
@@ -45,6 +46,7 @@ export default function DashboardLayout({
                 </div>
               </header>
 
+              <PausedProjectBanner />
               {children}
             </div>
           </div>

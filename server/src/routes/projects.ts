@@ -5,7 +5,7 @@ import type { Project } from "@prisma/client";
 import { serializeProject } from "../auth/serialize.js";
 import { getSessionFromRequest } from "../auth/session.js";
 import { getBillingPeriodStart, planLimits } from "../billing/plans.js";
-import { getEffectivePlan } from "../billing/subscriptions.js";
+import { getLimitError, getWorkspacePlan, getWorkspaceUsage, pausedProjectMessage } from "../billing/limits.js";
 import { prisma } from "../db.js";
 import { uploadToCloudinary } from "../utils/cloudinary.js";
 import { createApiSecret, createPublicId, hashToken } from "../utils/crypto.js";
@@ -452,12 +452,6 @@ projectsRouter.get("/:projectId/usage", async (req, res) => {
     return sendError(res, 401, "Not authenticated.");
   }
 
-  const workspace = getPrimaryWorkspace(session);
-
-  if (!workspace) {
-    return sendError(res, 404, "No workspace found for this account.");
-  }
-
   const access = await getProjectAccess(session, req.params.projectId);
 
   if (!access) {
@@ -465,61 +459,28 @@ projectsRouter.get("/:projectId/usage", async (req, res) => {
   }
 
   const { project } = access;
-  const plan = await getEffectivePlan(workspace);
+  const [plan, used] = await Promise.all([getWorkspacePlan(project.workspaceId), getWorkspaceUsage(project.workspaceId)]);
   const limits = planLimits[plan];
-  const billingPeriodStart = getBillingPeriodStart();
-
-  const [projects, posts, apiRequests, imageStorage] = await Promise.all([
-    prisma.project.count({
-      where: {
-        workspaceId: workspace.id,
-        deletedAt: null
-      }
-    }),
-    prisma.post.count({
-      where: {
-        projectId: project.id,
-        deletedAt: null
-      }
-    }),
-    prisma.apiRequestLog.count({
-      where: {
-        projectId: project.id,
-        createdAt: {
-          gte: billingPeriodStart
-        }
-      }
-    }),
-    prisma.media.aggregate({
-      where: {
-        projectId: project.id,
-        deletedAt: null
-      },
-      _sum: {
-        bytes: true
-      }
-    })
-  ]);
 
   return res.json({
     project: serializeProject(project),
     plan,
-    billingPeriodStart,
+    billingPeriodStart: getBillingPeriodStart(),
     usage: {
       projects: {
-        used: projects,
+        used: used.projects,
         limit: limits.projects
       },
       posts: {
-        used: posts,
+        used: used.posts,
         limit: limits.posts
       },
       apiRequests: {
-        used: apiRequests,
+        used: used.apiRequests,
         limit: limits.apiRequests
       },
       imageStorage: {
-        used: imageStorage._sum.bytes ?? 0,
+        used: used.imageStorageBytes,
         limit: limits.imageStorageBytes,
         unit: "bytes"
       }
@@ -674,6 +635,7 @@ projectsRouter.post("/:projectId/posts", async (req, res) => {
   }
 
   const { project } = access;
+  if (project.pausedAt) return sendError(res, 403, pausedProjectMessage);
 
   const parsed = createPostSchema.safeParse(req.body);
 
@@ -705,6 +667,9 @@ projectsRouter.post("/:projectId/posts", async (req, res) => {
   if (parsed.data.status === "scheduled" && !publishedAt) {
     return sendError(res, 400, "Scheduled posts need a publish date.");
   }
+
+  const limitError = await getLimitError(project.workspaceId, "posts");
+  if (limitError) return sendError(res, 403, limitError);
 
   const post = await prisma.$transaction(async (tx) => {
     const readTimeMinutes = calculateReadTimeMinutes(parsed.data.content);
@@ -778,6 +743,7 @@ projectsRouter.patch("/:projectId/posts/:postId", async (req, res) => {
   }
 
   const { project } = access;
+  if (project.pausedAt) return sendError(res, 403, pausedProjectMessage);
 
   const existingPost = await prisma.post.findFirst({
     where: {
@@ -933,6 +899,7 @@ projectsRouter.post("/:projectId/media", upload.single("file"), async (req, res)
   }
 
   const { project } = access;
+  if (project.pausedAt) return sendError(res, 403, pausedProjectMessage);
 
   if (!req.file) {
     return sendError(res, 400, "No image file uploaded.");
@@ -941,6 +908,9 @@ projectsRouter.post("/:projectId/media", upload.single("file"), async (req, res)
   if (!req.file.mimetype.startsWith("image/")) {
     return sendError(res, 400, "Only image uploads are supported.");
   }
+
+  const limitError = await getLimitError(project.workspaceId, "imageStorageBytes", req.file.size);
+  if (limitError) return sendError(res, 403, limitError);
 
   try {
     const uploaded = await uploadToCloudinary(req.file, `laughingwaffle/${project.slug}`);
@@ -1014,6 +984,7 @@ projectsRouter.post("/:projectId/api-keys", async (req, res) => {
   }
 
   const { project } = access;
+  if (project.pausedAt) return sendError(res, 403, pausedProjectMessage);
 
   const parsed = createApiKeySchema.safeParse(req.body);
 
@@ -1114,6 +1085,9 @@ projectsRouter.post("/", async (req, res) => {
     return sendError(res, 409, "A project with this slug already exists.");
   }
 
+  const limitError = await getLimitError(workspace.id, "projects");
+  if (limitError) return sendError(res, 403, limitError);
+
   const project = await prisma.project.create({
     data: {
       workspaceId: workspace.id,
@@ -1127,6 +1101,45 @@ projectsRouter.post("/", async (req, res) => {
   return res.status(201).json({
     project: serializeProject(project)
   });
+});
+
+/** Swaps which project stays active when the plan covers fewer than the workspace has. */
+projectsRouter.post("/:projectId/activate", async (req, res) => {
+  const session = await getSessionFromRequest(req);
+
+  if (!session) {
+    return sendError(res, 401, "Not authenticated.");
+  }
+
+  const access = await getProjectAccess(session, req.params.projectId);
+
+  if (!access) {
+    return sendError(res, 404, "Project not found.");
+  }
+
+  if (!access.isOwner) {
+    return sendError(res, 403, "Only the workspace owner can choose the active project.");
+  }
+
+  const { project } = access;
+
+  if (project.pausedAt) {
+    const limit = planLimits[await getWorkspacePlan(project.workspaceId)].projects;
+    await prisma.$transaction(async (tx) => {
+      const others = await tx.project.findMany({
+        where: { workspaceId: project.workspaceId, deletedAt: null, pausedAt: null },
+        orderBy: { createdAt: "asc" },
+        select: { id: true }
+      });
+      await tx.project.updateMany({
+        where: { id: { in: others.slice(limit - 1).map((item) => item.id) } },
+        data: { pausedAt: new Date() }
+      });
+      await tx.project.update({ where: { id: project.id }, data: { pausedAt: null } });
+    });
+  }
+
+  return res.json({ project: serializeProject({ ...project, pausedAt: null }) });
 });
 
 const addMemberSchema = z.object({

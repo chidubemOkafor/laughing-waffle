@@ -412,7 +412,12 @@ const data = await response.json();`;
                     <p>
                       <span className="font-mono text-xs text-ink">403</span>{" "}
                       API key is not create-only or does not belong to this
-                      project.
+                      project, or your plan&apos;s post limit is reached.
+                    </p>
+                    <p>
+                      <span className="font-mono text-xs text-ink">429</span>{" "}
+                      Monthly API request limit reached, or too many requests
+                      at once.
                     </p>
                     <p>
                       <span className="font-mono text-xs text-ink">409</span> A

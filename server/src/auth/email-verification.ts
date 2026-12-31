@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { config } from "../config.js";
 import { prisma } from "../db.js";
 import { sendEmail } from "../email/send-email.js";
+import { renderEmail } from "../email/template.js";
 import { hashToken } from "../utils/crypto.js";
 
 export function createVerificationCode() {
@@ -34,7 +35,15 @@ export async function createAndSendVerificationCode(user: { id: string; email: s
   await sendEmail({
     to: user.email,
     subject: "Verify your LaughingWaffle account",
-    text: `Your LaughingWaffle verification code is ${code}. It expires in ${config.emailVerificationTtlMinutes} minutes.`,
-    html: `<p>Your LaughingWaffle verification code is <strong>${code}</strong>.</p><p>It expires in ${config.emailVerificationTtlMinutes} minutes.</p>`
+    ...renderEmail({
+      preview: `Your code expires in ${config.emailVerificationTtlMinutes} minutes.`,
+      heading: "Verify your email",
+      name: user.name,
+      blocks: [
+        { type: "text", text: "Enter this code to finish setting up your LaughingWaffle account." },
+        { type: "code", code }
+      ],
+      note: `The code expires in ${config.emailVerificationTtlMinutes} minutes. If you did not sign up, you can ignore this email.`
+    })
   });
 }

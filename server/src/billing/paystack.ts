@@ -36,6 +36,13 @@ export type PaystackSubscription = {
   authorization?: PaystackAuthorization | null;
 };
 
+export type PaystackRefund = {
+  status: string;
+  amount: number;
+  transaction_reference: string;
+  transaction_amount: number;
+};
+
 export class PaystackError extends Error {}
 
 /** Why billing cannot run with the current environment, or null when it can. */
@@ -125,6 +132,8 @@ export const paystack = {
       "GET",
       `/transaction?customer=${customerId}&status=success&from=${segment(from.toISOString())}&perPage=100`
     ),
+  listRefunds: (from: Date, page: number) =>
+    request<PaystackRefund[]>("GET", `/refund?from=${segment(from.toISOString())}&perPage=100&page=${page}`),
   listCustomerSubscriptions: (customerId: number) =>
     request<PaystackSubscription[]>("GET", `/subscription?customer=${customerId}&perPage=100`),
   disableSubscription: (code: string, token: string) =>

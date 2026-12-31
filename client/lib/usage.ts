@@ -52,21 +52,21 @@ export function buildUsageMeters(data: UsageResponse): UsageMeter[] {
       label: "Posts",
       used: data.usage.posts.used,
       limit: data.usage.posts.limit,
-      detail: "Drafts and published posts count together."
+      detail: "Drafts and published posts, across all projects."
     },
     {
       key: "apiRequests",
       label: "API requests",
       used: data.usage.apiRequests.used,
       limit: data.usage.apiRequests.limit,
-      detail: "Monthly public API requests with valid API keys."
+      detail: "This month, across all projects."
     },
     {
       key: "imageStorage",
       label: "Image storage",
       used: data.usage.imageStorage.used,
       limit: data.usage.imageStorage.limit,
-      detail: "Cloudinary-backed media stored for this project.",
+      detail: "Images stored across all projects.",
       unit: "bytes"
     }
   ];

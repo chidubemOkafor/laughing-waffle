@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import { createServer } from "node:http";
-import type { PaystackSubscription, PaystackTransaction } from "../billing/paystack.js";
+import type { PaystackRefund, PaystackSubscription, PaystackTransaction } from "../billing/paystack.js";
 
 const databaseUrl = process.env.DATABASE_URL ?? "";
 if (!/@(127\.0\.0\.1|localhost)[:/]/.test(databaseUrl)) {
@@ -18,8 +18,9 @@ const secret = "sk_test_smoke";
 const apiPort = 4310;
 const paystackPort = 4311;
 const api = `http://127.0.0.1:${apiPort}/api/billing`;
-// Set before config loads, so nothing here can reach the real Paystack.
+// Set before config loads, so nothing here can reach the real Paystack or send real email.
 Object.assign(process.env, {
+  RESEND_API_KEY: "",
   PAYSTACK_MODE: "test",
   NGN_PER_USD: "1400",
   PAYSTACK_SECRET_KEY: secret,
@@ -29,8 +30,10 @@ Object.assign(process.env, {
 });
 const { prisma } = await import("../db.js");
 const { reconcileBilling } = await import("../billing/reconcile.js");
+const { runSubscriptionLifecycle } = await import("../billing/lifecycle.js");
 const { createSession } = await import("../auth/session.js");
 const { config } = await import("../config.js");
+const { hashToken } = await import("../utils/crypto.js");
 
 /* ─── Fake Paystack ─── */
 const plans: Record<string, { plan_code: string; amount: number; interval: string; currency: string }> = {
@@ -38,6 +41,7 @@ const plans: Record<string, { plan_code: string; amount: number; interval: strin
   PLN_a: { plan_code: "PLN_a", amount: 42_000_000, interval: "annually", currency: "NGN" }
 };
 const payments = new Map<string, PaystackTransaction>();
+let refunds: PaystackRefund[] = [];
 let remoteSubscriptions: PaystackSubscription[] = [];
 let lastInitialize: Record<string, unknown> = {};
 const customer = { id: 77, customer_code: `CUS_${Date.now()}` };
@@ -76,6 +80,7 @@ const fake = createServer(async (req, res) => {
     const payment = payments.get(decodeURIComponent(pathname.slice(20)));
     return payment ? reply(payment) : reply(null, 404);
   }
+  if (pathname === "/refund") return reply(searchParams.get("page") === "1" ? refunds : []);
   if (pathname === "/transaction") {
     return reply([...payments.values()].filter((item) => String(item.customer.id) === searchParams.get("customer")));
   }
@@ -359,6 +364,211 @@ try {
       data: { currentPeriodEnd: inDays(-1) }
     });
     assert.equal((await call(owner.cookie, "/")).body.plan, "free");
+  });
+
+  await test("only a full, processed refund ends Pro and stops the renewal", async () => {
+    const paid = await prisma.billingTransaction.findFirstOrThrow({
+      where: { workspaceId: absent.workspaceId, status: "success" }
+    });
+    addRemoteSubscription("SUB_absent", "PLN_m", inDays(0), inDays(30));
+    const remote = remoteSubscriptions[remoteSubscriptions.length - 1];
+    remote.customer = { id: 78, customer_code: `${customer.customer_code}_absent` };
+    const refund = (amount: number, status = "processed") => ({
+      status,
+      amount,
+      transaction_reference: paid.reference,
+      transaction_amount: paid.amount
+    });
+    const planAfter = async (items: PaystackRefund[]) => {
+      refunds = items;
+      await reconcileBilling();
+      return (await call(absent.cookie, "/")).body.plan;
+    };
+    assert.equal(await planAfter([refund(500_000)]), "pro");
+    assert.equal(await planAfter([refund(paid.amount, "pending")]), "pro");
+    assert.equal(remote.status, "active");
+    assert.equal(await planAfter([refund(500_000), refund(paid.amount - 500_000)]), "free");
+    assert.equal(remote.status, "non-renewing");
+    // Checking the refunded payment again must not bring Pro back.
+    await call(absent.cookie, "/verify", { reference: paid.reference });
+    assert.equal((await call(absent.cookie, "/")).body.plan, "free");
+    assert.equal((await call(absent.cookie, "/checkout", { interval: "monthly" })).status, 201);
+  });
+
+  const root = `http://127.0.0.1:${apiPort}/api`;
+  const send = async (path: string, init: { cookie?: string; key?: string; body?: unknown; method?: string } = {}) => {
+    const isForm = init.body instanceof FormData;
+    const response = await fetch(root + path, {
+      method: init.method ?? (init.body ? "POST" : "GET"),
+      headers: {
+        ...(init.cookie ? { cookie: init.cookie } : {}),
+        ...(init.key ? { authorization: `Bearer ${init.key}` } : {}),
+        ...(isForm ? {} : { "Content-Type": "application/json" })
+      },
+      body: isForm ? (init.body as FormData) : init.body ? JSON.stringify(init.body) : undefined
+    });
+    return { status: response.status, cache: response.headers.get("cache-control"), body: (await response.json()) as any };
+  };
+  const createProject = async (slug: string) => {
+    const user = await createOwner();
+    users.push(user.user.id);
+    const created = await send("/projects", { cookie: user.cookie, body: { name: slug, slug, description: "" } });
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    const projectId = created.body.project.id as string;
+    const key = `smoke_${crypto.randomUUID()}`;
+    const apiKey = await prisma.apiKey.create({
+      data: {
+        projectId,
+        name: "Smoke",
+        prefix: key.slice(0, 18),
+        hashedSecret: hashToken(key),
+        environment: "production",
+        scopesJson: JSON.stringify(["content:read", "content:write"])
+      }
+    });
+    return { ...user, slug, projectId, key, apiKeyId: apiKey.id };
+  };
+  const post = (slug: string) => ({ title: slug, slug, content: "Hello", status: "draft" });
+  const setPlan = (workspaceId: string, plan: string) =>
+    prisma.workspace.update({ where: { id: workspaceId }, data: { plan } });
+
+  await test("Free stops at its project, post and image limits, and Pro lifts them", async () => {
+    const free = await createProject(`limits-${Date.now()}`);
+    const { cookie, key, projectId, slug, workspaceId } = free;
+    await prisma.post.createMany({
+      data: Array.from({ length: 24 }, (_, index) => ({ projectId, title: "Post", slug: `post-${index}` }))
+    });
+    assert.equal((await send(`/projects/${projectId}/posts`, { cookie, body: post("number-25") })).status, 201);
+
+    const image = () => {
+      const form = new FormData();
+      form.set("file", new Blob(["x".repeat(2048)], { type: "image/png" }), "x.png");
+      return form;
+    };
+    await prisma.media.create({
+      data: { projectId, usage: "post-image", url: "x", path: "x", bytes: 250 * 1024 * 1024 - 1024 }
+    });
+    const blocked = [
+      await send("/projects", { cookie, body: { name: "Second", slug: `${slug}-2`, description: "" } }),
+      await send(`/projects/${projectId}/posts`, { cookie, body: post("number-26") }),
+      await send(`/v1/projects/${slug}/posts`, { key, body: post("number-26") }),
+      await send(`/projects/${projectId}/media`, { cookie, body: image() }),
+      await send(`/v1/projects/${slug}/media`, { key, body: image() })
+    ];
+    assert.deepEqual(blocked.map((item) => item.status), [403, 403, 403, 403, 403]);
+    assert.match(blocked[0].body.error.message, /includes 1 project\. Upgrade/);
+    assert.match(blocked[1].body.error.message, /25 posts/);
+    assert.match(blocked[3].body.error.message, /250 MB/);
+    // What already exists stays available.
+    assert.equal((await send(`/v1/projects/${slug}/posts`, { key })).status, 200);
+
+    await setPlan(workspaceId, "pro");
+    assert.equal((await send("/projects", { cookie, body: { name: "Second", slug: `${slug}-2`, description: "" } })).status, 201);
+    assert.equal((await send(`/projects/${projectId}/posts`, { cookie, body: post("number-26") })).status, 201);
+    const { usage } = (await send(`/projects/${projectId}/usage`, { cookie })).body;
+    assert.deepEqual([usage.projects.used, usage.posts.used, usage.posts.limit], [2, 26, 10_000]);
+  });
+
+  await test("billing emails go out once each, a due payment holds new posts, and Pro ends on one project", async () => {
+    const main = await createProject(`cycle-${Date.now()}`);
+    const { cookie, key, projectId, slug, workspaceId, user } = main;
+    const setSubscription = (status: string, days: number) =>
+      prisma.subscription.update({ where: { workspaceId }, data: { status, currentPeriodEnd: inDays(days) } });
+    const sentBy = async () => {
+      const lines: string[] = [];
+      const original = console.log;
+      console.log = (...parts: unknown[]) => void lines.push(parts.join(" "));
+      try {
+        await runSubscriptionLifecycle();
+        await runSubscriptionLifecycle();
+      } finally {
+        console.log = original;
+      }
+      const subjects: string[] = [];
+      lines.forEach((line, index) => {
+        if (line.includes(`To: ${user.email}`)) subjects.push(lines[index + 1].replace("[email:dev] Subject: ", ""));
+      });
+      return subjects;
+    };
+
+    const cycleCustomer = { id: 79, customer_code: `${customer.customer_code}_cycle` };
+    const checkout = async () => {
+      const started = await call(cookie, "/checkout", { interval: "monthly" });
+      assert.equal(started.status, 201, JSON.stringify(started.body));
+      pay(started.body.reference, "PLN_m", { customer: cycleCustomer });
+      assert.equal((await call(cookie, "/verify", { reference: started.body.reference })).body.status, "success");
+    };
+    await checkout();
+    const extra = await send("/projects", { cookie, body: { name: "Extra", slug: `${slug}-extra`, description: "" } });
+    assert.equal(extra.status, 201);
+    const extraId = extra.body.project.id as string;
+    await prisma.apiRequestLog.create({
+      data: { projectId, apiKeyId: main.apiKeyId, method: "GET", path: "/", status: 200 }
+    });
+
+    await setSubscription("active", 8);
+    assert.deepEqual(await sentBy(), []);
+    await setSubscription("active", 6);
+    assert.match((await sentBy()).join("|"), /^Your Pro plan renews on [^|]+$/);
+
+    await setSubscription("active", 1.9);
+    assert.match((await sentBy()).join("|"), /^Reminder: your Pro plan renews on [^|]+$/);
+
+    // A renewal Paystack has not reported yet must not hold a paying customer up.
+    await setSubscription("active", -0.5);
+    assert.deepEqual(await sentBy(), []);
+    assert.equal((await send(`/projects/${projectId}/posts`, { cookie, body: post("on-time") })).status, 201);
+
+    await setSubscription("past_due", -1);
+    assert.deepEqual(await sentBy(), ["Your Pro payment is due"]);
+    const held = await send(`/projects/${projectId}/posts`, { cookie, body: post("held") });
+    assert.equal(held.status, 403);
+    assert.match(held.body.error.message, /payment is due/);
+    assert.equal((await send(`/v1/projects/${slug}/posts`, { key, body: post("held") })).status, 403);
+    assert.equal((await send(`/v1/projects/${slug}/posts`, { key })).status, 200);
+
+    // Paying the overdue bill lifts the hold.
+    await checkout();
+    assert.equal((await send(`/projects/${projectId}/posts`, { cookie, body: post("held") })).status, 201);
+
+    await setSubscription("past_due", -4);
+    assert.deepEqual(await sentBy(), ["Your Pro plan has ended"]);
+    const states = async () => {
+      const list = (await send("/projects", { cookie })).body.projects as Array<{ id: string; pausedAt: string | null }>;
+      return [projectId, extraId].map((id) => (list.find((item) => item.id === id)?.pausedAt ? "paused" : "active"));
+    };
+    assert.deepEqual(await states(), ["active", "paused"]);
+    assert.equal((await send(`/projects/${extraId}/posts`, { cookie, body: post("nope") })).status, 403);
+
+    assert.equal((await send(`/projects/${extraId}/activate`, { cookie, method: "POST" })).status, 200);
+    assert.deepEqual(await states(), ["paused", "active"]);
+    assert.equal((await send(`/v1/projects/${slug}/posts`, { key })).status, 403);
+
+    await checkout();
+    // Cancelled with under two days left: one reminder for the new period, not two.
+    await setSubscription("non_renewing", 1);
+    assert.match((await sentBy()).join("|"), /^Reminder: your Pro plan ends on [^|]+$/);
+    assert.deepEqual(await states(), ["active", "active"]);
+    assert.equal((await send(`/v1/projects/${slug}/posts`, { key })).status, 200);
+  });
+
+  await test("API requests stop at the monthly limit on Free but not on Pro", async () => {
+    const fill = (item: { projectId: string; apiKeyId: string }) =>
+      prisma.apiRequestLog.createMany({
+        data: Array.from({ length: 1000 }, () => ({
+          projectId: item.projectId,
+          apiKeyId: item.apiKeyId,
+          method: "GET",
+          path: "/",
+          status: 200
+        }))
+      });
+    const free = await createProject(`api-free-${Date.now()}`);
+    const pro = await createProject(`api-pro-${Date.now()}`);
+    await Promise.all([fill(free), fill(pro), setPlan(pro.workspaceId, "pro")]);
+    const refused = await send(`/v1/projects/${free.slug}/posts`, { key: free.key });
+    assert.deepEqual([refused.status, refused.cache], [429, "no-store"]);
+    assert.equal((await send(`/v1/projects/${pro.slug}/posts`, { key: pro.key })).status, 200);
   });
 } catch (error) {
   failures += 1;

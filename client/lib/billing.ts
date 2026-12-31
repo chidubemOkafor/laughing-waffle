@@ -13,6 +13,10 @@ export type BillingState = {
     cardBrand: string | null;
     cardLast4: string | null;
     entitled: boolean;
+    /** The renewal has not been paid: new posts are on hold. */
+    paymentDue: boolean;
+    /** Pro given for free, so there is no price to show. */
+    complimentary: boolean;
   } | null;
   payments: Array<{
     reference: string;

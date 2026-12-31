@@ -101,6 +101,7 @@ model Project {
   invites        ProjectInvite[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+  pausedAt       DateTime?
   deletedAt      DateTime?
 
   @@unique([workspaceId, slug])
@@ -214,21 +215,25 @@ model ProjectInvite {
 
 // One row per workspace. Mirrors the workspace's current Paystack subscription.
 model Subscription {
-  id               String    @id @default(cuid())
-  workspaceId      String    @unique
-  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  provider         String    @default("paystack")
-  interval         String
-  status           String
-  planCode         String
-  customerId       Int?
-  customerCode     String    @unique
-  subscriptionCode String?   @unique
-  cardBrand        String?
-  cardLast4        String?
-  currentPeriodEnd DateTime
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  id                  String    @id @default(cuid())
+  workspaceId         String    @unique
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  provider            String    @default("paystack")
+  interval            String
+  status              String
+  planCode            String
+  customerId          Int?
+  customerCode        String    @unique
+  subscriptionCode    String?   @unique
+  cardBrand           String?
+  cardLast4           String?
+  currentPeriodEnd    DateTime
+  reminderSentAt      DateTime?
+  finalReminderSentAt DateTime?
+  dueSentAt           DateTime?
+  endedSentAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 }
 
 // Every checkout attempt and renewal charge, keyed by Paystack reference.

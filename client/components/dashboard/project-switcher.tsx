@@ -22,7 +22,7 @@ export function ProjectSwitcher() {
       >
         {projects.map((project) => (
           <option key={project.id} value={project.id}>
-            {project.name}
+            {project.pausedAt ? `${project.name} (paused)` : project.name}
           </option>
         ))}
       </select>

@@ -181,7 +181,7 @@ export default function BillingPage() {
 
   const subscription = billing?.subscription ?? null;
   const renews = subscription?.status === "active" || subscription?.status === "past_due";
-  const canUpgrade = billing !== null && !subscription?.entitled && billing.plan !== "pro";
+  const canUpgrade = billing !== null && ((!subscription?.entitled && billing.plan !== "pro") || Boolean(subscription?.paymentDue));
   const planName = plan ? `${plan.charAt(0).toUpperCase()}${plan.slice(1)}` : "";
   const badge = subscription ? statusBadges[subscription.status] : null;
   const usageMeters = usage ? buildUsageMeters(usage) : [];
@@ -229,7 +229,9 @@ export default function BillingPage() {
                   <div>
                     <dt className="text-slate">Billing</dt>
                     <dd className="mt-1 font-medium text-ink">
-                      {proPrices[subscription.interval].price} {proPrices[subscription.interval].period}
+                      {subscription.complimentary
+                        ? "Free of charge"
+                        : `${proPrices[subscription.interval].price} ${proPrices[subscription.interval].period}`}
                     </dd>
                   </div>
                   <div>
@@ -249,9 +251,9 @@ export default function BillingPage() {
                 </dl>
               ) : null}
 
-              {subscription?.status === "past_due" ? (
+              {subscription?.paymentDue ? (
                 <p className="alert alert-error mt-5">
-                  Your last renewal payment failed. Update your card to keep Pro.
+                  Your renewal has not been paid, so you cannot create new posts. Pay now to keep Pro.
                 </p>
               ) : null}
 
